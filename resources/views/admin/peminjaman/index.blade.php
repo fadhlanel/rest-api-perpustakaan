@@ -34,6 +34,30 @@
         <p class="text-xs text-slate-500 mt-1">Sisa waktu &le; 24 jam / 5 jam</p>
     </a>
 
+    <!-- Booking (Menunggu Disiapkan) -->
+    <a href="{{ route('admin.peminjaman.index', ['status' => 'booking']) }}" class="block p-4 rounded-xl border {{ request('status') === 'booking' ? 'ring-2 ring-emerald-500 bg-emerald-50/80 border-emerald-300' : 'bg-white hover:bg-emerald-50/40 border-slate-200' }} shadow-sm transition">
+        <div class="flex items-center justify-between mb-2">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+            </span>
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Booking</span>
+        </div>
+        <p class="text-2xl font-bold text-emerald-700">{{ $stats['booking'] ?? 0 }}</p>
+        <p class="text-xs text-slate-500 mt-1">Menunggu disiapkan petugas</p>
+    </a>
+
+    <!-- Siap Diambil -->
+    <a href="{{ route('admin.peminjaman.index', ['status' => 'siap_diambil']) }}" class="block p-4 rounded-xl border {{ request('status') === 'siap_diambil' ? 'ring-2 ring-yellow-500 bg-yellow-50/80 border-yellow-300' : 'bg-white hover:bg-yellow-50/40 border-slate-200' }} shadow-sm transition">
+        <div class="flex items-center justify-between mb-2">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-yellow-100 text-yellow-700">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+            </span>
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-800">Siap Diambil</span>
+        </div>
+        <p class="text-2xl font-bold text-yellow-700">{{ $stats['siap_diambil'] ?? 0 }}</p>
+        <p class="text-xs text-slate-500 mt-1">Menunggu diserahkan ke siswa</p>
+    </a>
+
     <!-- 2. Ada Siswa Mengembalikan (Kembali Mandiri + Foto) -->
     <a href="{{ route('admin.peminjaman.index', ['status' => 'kembali_mandiri']) }}" class="block p-4 rounded-xl border {{ request('status') === 'kembali_mandiri' ? 'ring-2 ring-cyan-500 bg-cyan-50/80 border-cyan-300' : 'bg-white hover:bg-cyan-50/40 border-slate-200' }} shadow-sm transition">
         <div class="flex items-center justify-between mb-2">
@@ -81,9 +105,10 @@
             <select id="statusFilter" name="status" class="px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white text-slate-700 hover:border-slate-300 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition cursor-pointer">
                 <option value="">Semua Status</option>
                 <option value="bukti_pending" @selected(request('status') === 'bukti_pending')>🟣 Cek Bukti (Prioritas Cek)</option>
-                <option value="booking" @selected(request('status') === 'booking')>🟢 Booking (Menunggu Diambil)</option>
-                <option value="expired" @selected(request('status') === 'expired')>⚫ Booking Kedaluwarsa</option>
-                <option value="dibatalkan" @selected(request('status') === 'dibatalkan')>⚪ Reservasi Dibatalkan</option>
+                <option value="booking" @selected(request('status') === 'booking')>🟢 Dalam Pengajuan (Belum Disiapkan)</option>
+                <option value="siap_diambil" @selected(request('status') === 'siap_diambil')>🟡 Siap Diambil</option>
+                <option value="expired" @selected(request('status') === 'expired')>⚫ Pengajuan Kedaluwarsa</option>
+                <option value="dibatalkan" @selected(request('status') === 'dibatalkan')>⚪ Pengajuan Dibatalkan</option>
                 <option value="hampir_tenggat" @selected(request('status') === 'hampir_tenggat')>🟠 Hampir Tenggat (&le; 5-24 Jam)</option>
                 <option value="kembali_mandiri" @selected(request('status') === 'kembali_mandiri')>🔵 Kembali Mandiri (Dikonfirmasi)</option>
                 <option value="dipinjam" @selected(request('status') === 'dipinjam')>⚪ Sedang Dipinjam</option>
@@ -132,8 +157,12 @@
                             $badgeDot = 'bg-slate-400';
                         } elseif ($item->is_booking) {
                             $badgeClass = 'bg-teal-50 text-teal-800 border-teal-200';
-                            $badgeLabel = 'Booking (Menunggu Serah)';
+                            $badgeLabel = 'Dalam Pengajuan';
                             $badgeDot = 'bg-teal-500';
+                        } elseif ($item->status_reservasi === 'siap_diambil') {
+                            $badgeClass = 'bg-sky-50 text-sky-800 border-sky-200';
+                            $badgeLabel = 'Siap Diambil';
+                            $badgeDot = 'bg-sky-500';
                         } elseif ($item->status === 'dikembalikan') {
                             $badgeClass = 'bg-emerald-100 text-emerald-800 border-emerald-200';
                             $badgeLabel = 'Sudah Dikembalikan';
@@ -164,11 +193,19 @@
                             <p class="text-xs text-slate-500 mt-0.5">{{ $item->buku->kategori?->nama ?? 'Umum' }}</p>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
-                            <p class="text-sm text-slate-700">{{ $item->tanggal_pinjam?->format('d M Y') }}</p>
-                            <p class="text-xs text-slate-500 mt-0.5">
-                                Jam {{ $item->created_at ? $item->created_at->format('H:i') : '-' }} &bull; 
-                                <span class="font-semibold text-cyan-700">{{ $item->durasi_pinjam ?? 3 }} Hari</span>
-                            </p>
+                            @if($item->booking_menunggu_ambil)
+                                <p class="text-sm text-slate-700">{{ $item->tanggal_ambil?->format('d M Y') ?? '-' }}</p>
+                                <p class="text-xs text-slate-500 mt-0.5">
+                                    Rencana ambil &bull;
+                                    <span class="font-semibold text-cyan-700">{{ $item->durasi_pinjam ?? 7 }} Hari</span>
+                                </p>
+                            @else
+                                <p class="text-sm text-slate-700">{{ $item->tanggal_pinjam?->format('d M Y') }}</p>
+                                <p class="text-xs text-slate-500 mt-0.5">
+                                    Jam {{ $item->created_at ? $item->created_at->format('H:i') : '-' }} &bull;
+                                    <span class="font-semibold text-cyan-700">{{ $item->durasi_pinjam ?? 7 }} Hari</span>
+                                </p>
+                            @endif
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
                             <p class="text-sm {{ $isLate ? 'text-rose-700 font-semibold' : ($isHampirTenggat ? 'text-amber-700 font-semibold' : 'text-slate-700') }}">
@@ -209,7 +246,11 @@
                                 @endif
 
                                 @if($item->is_booking)
-                                    <button type="button" onclick="openSerahkanModal(this)" data-id="{{ $item->id }}" data-nama="{{ $item->nama_peminjam }}" data-nis="{{ $item->nis }}" data-judul="{{ $item->buku->judul }}" data-durasi="{{ $item->durasi_pinjam ?? 3 }}" data-ambil="{{ $item->tanggal_ambil?->toDateString() ?? $item->tanggal_pinjam?->toDateString() }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+                                    <button type="button" onclick="openSiapkanModal(this)" data-id="{{ $item->id }}" data-judul="{{ $item->buku->judul }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer">
+                                        Siapkan Buku
+                                    </button>
+                                @elseif($item->status_reservasi === 'siap_diambil')
+                                    <button type="button" onclick="openSerahkanModal(this)" data-id="{{ $item->id }}" data-nama="{{ $item->nama_peminjam }}" data-nis="{{ $item->nis }}" data-judul="{{ $item->buku->judul }}" data-durasi="{{ $item->durasi_pinjam ?? 7 }}" data-ambil="{{ $item->tanggal_ambil?->toDateString() ?? $item->tanggal_pinjam?->toDateString() }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                                         Serahkan Buku
                                     </button>
@@ -268,7 +309,7 @@
             <button type="button" onclick="closeHandoverModal()" class="px-4 py-2.5 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-100">Batal</button>
             <form id="handoverForm" method="POST" action="">
                 @csrf
-                <button type="submit" class="px-4 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">Ya, Serahkan Buku</button>
+                <button type="submit" id="handoverSubmit" class="px-4 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">Ya, Serahkan Buku</button>
             </form>
         </div>
     </div>
@@ -362,12 +403,26 @@
     }
   }
 
+  function openSiapkanModal(btn) {
+    document.getElementById('handoverBook').textContent = btn.dataset.judul;
+    document.getElementById('handoverStudent').textContent = '-';
+    document.getElementById('handoverDuration').textContent = '-';
+    document.getElementById('handoverPickup').textContent = '-';
+    document.getElementById('handoverTitle').textContent = 'Siapkan Buku untuk Diambil';
+    document.getElementById('handoverForm').action = `/admin/peminjaman/${btn.dataset.id}/siapkan-buku`;
+    document.getElementById('handoverSubmit').textContent = 'Ya, Siapkan Buku';
+    document.getElementById('handoverModal').classList.remove('hidden');
+    document.getElementById('handoverModal').setAttribute('aria-hidden', 'false');
+  }
+
   function openSerahkanModal(btn) {
+    document.getElementById('handoverTitle').textContent = 'Konfirmasi buku diserahkan';
     document.getElementById('handoverBook').textContent = btn.dataset.judul;
     document.getElementById('handoverStudent').textContent = `${btn.dataset.nama} · NIS ${btn.dataset.nis}`;
     document.getElementById('handoverDuration').textContent = `${btn.dataset.durasi} hari`;
     document.getElementById('handoverPickup').textContent = btn.dataset.ambil;
     document.getElementById('handoverForm').action = `/admin/peminjaman/${btn.dataset.id}/serahkan-buku`;
+    document.getElementById('handoverSubmit').textContent = 'Ya, Serahkan Buku';
     document.getElementById('handoverModal').classList.remove('hidden');
     document.getElementById('handoverModal').setAttribute('aria-hidden', 'false');
   }

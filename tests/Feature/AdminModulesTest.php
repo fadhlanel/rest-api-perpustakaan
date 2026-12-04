@@ -45,18 +45,20 @@ class AdminModulesTest extends TestCase
             ->assertOk()
             ->assertSee('Pengaturan Sistem Perpustakaan');
 
-        $this->actingAs($admin)
+        $response = $this->actingAs($admin)
             ->put(route('admin.pengaturan.update'), [
                 'nama_perpustakaan' => 'Perpustakaan SMK 1',
                 'nama_sekolah' => 'SMK Negeri 6 Jember',
                 'durasi_peminjaman' => 5,
                 'batas_buku' => 4,
-                'durasi_perpanjangan' => 2,
+                'durasi_perpanjangan' => 1,
                 'status_layanan' => 'aktif',
                 'whatsapp_nomor' => '628123456789',
                 'whatsapp_template' => 'Halo {nama} {nis} {kelas}',
-            ])
-            ->assertRedirect();
+            ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('pengaturan', [
             'kunci' => 'nama_perpustakaan',

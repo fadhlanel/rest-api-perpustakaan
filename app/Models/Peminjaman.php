@@ -24,6 +24,8 @@ class Peminjaman extends Model
 
     public const STATUS_RESERVASI_DIPINJAM = 'dipinjam';
 
+    public const STATUS_RESERVASI_SIAP_DIAMBIL = 'siap_diambil';
+
     public const STATUS_RESERVASI_DIBATALKAN = 'dibatalkan';
 
     public const STATUS_RESERVASI_EXPIRED = 'expired';
@@ -141,7 +143,7 @@ class Peminjaman extends Model
      */
     public function getIsHampirTenggatAttribute(): bool
     {
-        if ($this->status !== self::STATUS_DIPINJAM || $this->is_booking) {
+        if ($this->status !== self::STATUS_DIPINJAM || $this->booking_menunggu_ambil) {
             return false;
         }
 
@@ -187,6 +189,17 @@ class Peminjaman extends Model
     }
 
     /**
+     * Cek apakah status reservasi masih menunggu diambil (booking atau siap_diambil).
+     */
+    public function getBookingMenungguAmbilAttribute(): bool
+    {
+        return in_array($this->status_reservasi, [
+            self::STATUS_RESERVASI_BOOKING,
+            self::STATUS_RESERVASI_SIAP_DIAMBIL,
+        ], true);
+    }
+
+    /**
      * Cek apakah status reservasi masih booking (menunggu ambil).
      */
     public function getIsBookingAttribute(): bool
@@ -195,11 +208,11 @@ class Peminjaman extends Model
     }
 
     /**
-     * Cek apakah reservasi bisa dibatalkan (masih booking, belum diambil).
+     * Cek apakah reservasi bisa dibatalkan (masih menunggu diambil: booking atau siap_diambil).
      */
     public function getBisaBatalkanReservasiAttribute(): bool
     {
-        return $this->status_reservasi === self::STATUS_RESERVASI_BOOKING
+        return $this->booking_menunggu_ambil
             && $this->status === self::STATUS_DIPINJAM;
     }
 
@@ -208,8 +221,7 @@ class Peminjaman extends Model
      */
     public function getBookingBelumExpiredAttribute(): bool
     {
-        return $this->is_booking && now()
-            ->startOfDay()
-            ->lessThanOrEqualTo($this->tanggal_ambil ?? $this->tanggal_pinjam);
+        return in_array($this->status_reservasi, [self::STATUS_RESERVASI_BOOKING, self::STATUS_RESERVASI_SIAP_DIAMBIL], true)
+            && now()->startOfDay()->lessThanOrEqualTo($this->tanggal_ambil ?? $this->tanggal_pinjam);
     }
 }

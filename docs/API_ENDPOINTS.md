@@ -31,6 +31,18 @@ Gagal:
 
 Validasi (422) mengikuti format Laravel: `message` + `errors{field: [pesan]}`.
 
+## Alur Status Peminjaman (perputusan Manual Book)
+
+| Status reservasi (`status_reservasi`) | Artinya (label user) | Kapan terjadi |
+|---|---|---|
+| `booking` | **Dalam Pengajuan** | User submit reservasi; admin blm Siapkan |
+| `siap_diambil` | **Siap Diambil** | Admin klik "Siapkan Buku" |
+| `dipinjam` | **Sedang Dipinjam** | Admin klik "Serahkan Buku" (buku fisik keluar perpustakaan) |
+| `dibatalkan` | **Pengajuan Dibatalkan** | User/Admin batalkan sebelum diambil |
+| `expired` | **Pengajuan Kedaluwarsa** | Lewat `tanggal_ambil` tanpa diambil |
+
+Status `status` (bukan reservasi): `dipinjam` → `dikembalikan`.
+
 ## Endpoint yang dipakai Flutter
 
 | Flutter | Method | Path | Query/Body | Respons dipakai |
@@ -41,7 +53,7 @@ Validasi (422) mengikuti format Laravel: `message` + `errors{field: [pesan]}`.
 | `BukuProvider.loadKategoris` | GET | `/kategori` | `per_page=50`, `page=1` | `data[]` |
 | `PinjamanProvider.fetchApiLoans` | GET | `/peminjaman` | — | `data[]` |
 | `PinjamanProvider.pinjamBuku` | POST | `/peminjaman` | `buku_id`, `nis`, `nama_peminjam`, `tanggal_ambil` | status + `data` |
-| `PinjamanProvider.perpanjangPinjaman` | POST | `/peminjaman/{id}/perpanjang` | — | `data` peminjaman terbaru |
+| `PinjamanProvider.perpanjangPinjaman` | POST | `/peminjaman/{id}/perpanjang` | `durasi_hari` (opsional, default 1) | `data` peminjaman terbaru |
 | `NetworkService.checkConnection` | GET | `/api` | — | `status`, `database` |
 
 `tanggal_ambil` nullable; backend mengisi `now()` bila kosong.
@@ -56,8 +68,16 @@ Validasi (422) mengikuti format Laravel: `message` + `errors{field: [pesan]}`.
 | GET/POST/PUT/DELETE | `/penerbit`, `/penerbit/{id}` | CRUD penerbit |
 | POST/PUT/DELETE | `/buku` | tambah/ubah/hapus buku |
 | GET | `/peminjaman/{id}` | detail peminjaman |
-| GET | `/pengembalian` | daftar pengembalian |
+| POST | `/peminjaman/{id}/batalkan-reservasi` | Siswa: Batalkan reservasi (booking/siap_diambil → dibatalkan, stok kembali) |
+| POST | `/peminjaman/{id}/perpanjang` | Siswa: Perpanjang +1 hari (maks 1×, total ≤ 7 hari) |
+| POST | `/peminjaman/{id}/upload-bukti` | Siswa: Upload foto bukti pengembalian mandiri |
+| POST | `/peminjaman/{id}/batalkan-bukti` | Siswa: Batalkan/edit bukti sebelum dikonfirmasi admin |
 | POST | `/pengembalian` | catat pengembalian |
+| GET | `/pengembalian` | daftar pengembalian |
+| POST | `/peminjaman/{id}/siapkan-buku` | Admin: Siapkan buku (booking → siap_diambil; tolak jika lewat tanggal ambil) |
+| POST | `/peminjaman/{id}/serahkan-buku` | Admin: Serahkan buku (siap_diambil → dipinjam, set tanggal_pinjam & jatuh tempo) |
+| POST | `/peminjaman/{id}/return` | Admin: Konfirmasi kembali (dikembalikan) |
+| POST | `/peminjaman/{id}/konfirmasi-kembali` | Admin: Konfirmasi bukti foto pengembalian mandiri |
 
 Semua operasi tulis dapat dipanggil tanpa autentikasi. Ini keterbatasan yang diketahui, bukan bug: proyek belum memiliki Sanctum/role.
 

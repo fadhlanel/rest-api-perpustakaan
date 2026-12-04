@@ -21,10 +21,14 @@ class PeminjamanResource extends JsonResource
 
         $hariBerjalan = $tanggalPinjam ? $tanggalPinjam->diffInDays($now, false) : 0;
         $sisaHari = $tanggalJatuhTempo ? max(0, $now->diffInDays($tanggalJatuhTempo, false)) : 0;
-        $durasiHariTotal = $this->durasi_pinjam ?? 3;
+        $durasiHariTotal = $this->durasi_pinjam ?? 7;
         $waktuJatuhTempo = $this->waktu_jatuh_tempo;
         $sisaJam = $this->sisa_jam;
         $isHampirTenggat = $this->is_hampir_tenggat;
+        $sudahTerlambat = $tanggalJatuhTempo !== null
+            && $this->status === Peminjaman::STATUS_DIPINJAM
+            && ($this->status_reservasi === null || $this->status_reservasi === Peminjaman::STATUS_RESERVASI_DIPINJAM)
+            && $now->startOfDay()->greaterThan($tanggalJatuhTempo);
 
         $pengembalian = $this->relationLoaded('pengembalian') ? $this->pengembalian : null;
 
@@ -47,10 +51,24 @@ class PeminjamanResource extends JsonResource
             'sisa_jam' => (int) $sisaJam,
             'hampir_tenggat' => (bool) $isHampirTenggat,
             'jumlah_perpanjangan' => $this->jumlah_perpanjangan,
-            'bisa_perpanjang' => $this->status === Peminjaman::STATUS_DIPINJAM && $this->jumlah_perpanjangan < 1,
+            'bisa_perpanjang' => $this->status === Peminjaman::STATUS_DIPINJAM
+                && ($this->status_reservasi === null || $this->status_reservasi === Peminjaman::STATUS_RESERVASI_DIPINJAM)
+                && $this->jumlah_perpanjangan < 1
+                && (int) $durasiHariTotal < 7
+                && ! $sudahTerlambat,
+            'sudah_terlambat' => $sudahTerlambat,
             'status' => $this->status,
             'status_reservasi' => $this->status_reservasi ?? 'dipinjam',
+            'status_label' => match ($this->status_reservasi) {
+                Peminjaman::STATUS_RESERVASI_BOOKING => 'Dalam Pengajuan',
+                Peminjaman::STATUS_RESERVASI_SIAP_DIAMBIL => 'Siap Diambil',
+                Peminjaman::STATUS_RESERVASI_DIPINJAM, null => 'Sedang Dipinjam',
+                Peminjaman::STATUS_RESERVASI_DIBATALKAN => 'Pengajuan Dibatalkan',
+                Peminjaman::STATUS_RESERVASI_EXPIRED => 'Pengajuan Kedaluwarsa',
+                default => ucfirst((string) ($this->status_reservasi ?? $this->status)),
+            },
             'is_booking' => $this->status_reservasi === Peminjaman::STATUS_RESERVASI_BOOKING,
+            'siap_diambil' => $this->status_reservasi === Peminjaman::STATUS_RESERVASI_SIAP_DIAMBIL,
             'bisa_batalkan_reservasi' => $this->bisa_batalkan_reservasi,
             'hari_berjalan' => (int) $hariBerjalan,
             'foto_bukti_url' => $pengembalian?->foto_bukti_url,

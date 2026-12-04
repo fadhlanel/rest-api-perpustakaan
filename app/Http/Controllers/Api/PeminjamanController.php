@@ -73,9 +73,28 @@ class PeminjamanController extends Controller
         $validated['nis'] = $anggota->nis;
         $validated['nama_peminjam'] = $anggota->nama;
 
-        $mode = $validated['mode'] ?? 'pinjam'; // default: pinjam langsung
+        $mode = $validated['mode'] ?? 'booking'; // default: reservasi; pinjaman aktif hanya setelah buku diserahkan
 
-        $hasil = DB::transaction(function () use ($validated, $mode) {
+        $durasiDipilih = (int) ($validated['durasi_hari'] ?? Pengaturan::get('durasi_peminjaman', '7'));
+        $tanggalAmbil = $validated['tanggal_ambil'] ?? now()->toDateString();
+        $tanggalJatuhTempo = Carbon::parse($tanggalAmbil)->addDays($durasiDipilih)->toDateString();
+
+        $batasBuku = (int) Pengaturan::get('batas_buku', '3');
+        $pinjamanAktif = Peminjaman::query()
+            ->where('anggota_id', $anggota->id)
+            ->where('status', Peminjaman::STATUS_DIPINJAM)
+            ->whereIn('status_reservasi', [
+                Peminjaman::STATUS_RESERVASI_BOOKING,
+                Peminjaman::STATUS_RESERVASI_SIAP_DIAMBIL,
+                Peminjaman::STATUS_RESERVASI_DIPINJAM,
+            ])
+            ->count();
+
+        if ($pinjamanAktif >= $batasBuku) {
+            return $this->errorResponse("Batas maksimal {$batasBuku} buku aktif sudah tercapai.", 400);
+        }
+
+        $hasil = DB::transaction(function () use ($validated, $mode, $durasiDipilih, $tanggalAmbil, $tanggalJatuhTempo) {
             $buku = Buku::whereKey($validated['buku_id'])->lockForUpdate()->first();
 
             if (! $buku instanceof Buku) {
@@ -86,19 +105,6 @@ class PeminjamanController extends Controller
                 $this->expireOverdueBookings($buku->id);
                 $buku->refresh();
             }
-
-            $maxDurasi = (int) (Pengaturan::get('durasi_peminjaman', 3));
-            if ($maxDurasi < 1) {
-                $maxDurasi = 3;
-            }
-
-            $durasiDefault = $mode === 'booking' ? min($maxDurasi, 3) : $maxDurasi;
-            $durasiDipilih = isset($validated['durasi_hari']) && (int) $validated['durasi_hari'] > 0
-                ? min((int) $validated['durasi_hari'], 3) // max 3 hari untuk reservasi
-                : $durasiDefault;
-
-            $tanggalAmbil = $validated['tanggal_ambil'] ?? now()->toDateString();
-            $tanggalJatuhTempo = Carbon::parse($tanggalAmbil)->addDays($durasiDipilih)->toDateString();
 
             if ($mode === 'booking') {
                 if ($buku->stok_tersedia < 1) {
@@ -155,7 +161,7 @@ class PeminjamanController extends Controller
         }
 
         $message = $hasil['mode'] === 'booking'
-            ? 'Reservasi buku berhasil. Ambil buku paling lambat tanggal '.$validated['tanggal_ambil'].'.'
+            ? 'Reservasi buku berhasil. Ambil buku paling lambat tanggal '.$tanggalAmbil.'.'
             : 'Peminjaman buku berhasil dicatat.';
 
         return $this->successResponse($hasil['data'], $message, 201);
@@ -193,22 +199,43 @@ class PeminjamanController extends Controller
     }
 
     /**
-     * Memperpanjang peminjaman dengan durasi hari yang dapat ditentukan pengguna (1 hari atau lebih).
+     * Memperpanjang peminjaman dengan durasi hari yang dapat ditentukan pengguna.
      */
-    public function extend(Peminjaman $peminjaman): JsonResponse
+    public function extend(Request $request, Peminjaman $peminjaman): JsonResponse
     {
-        if ($peminjaman->status !== Peminjaman::STATUS_DIPINJAM) {
-            return $this->errorResponse('Peminjaman sudah dikembalikan.', 400);
+        $anggota = $this->authenticatedStudent($request);
+        if (! $anggota || $peminjaman->anggota_id !== $anggota->id) {
+            return $this->errorResponse('Peminjaman tidak ditemukan.', 404);
         }
 
-        $requestDays = (int) request()->input('durasi_hari', env('LOAN_EXTENSION_DAYS', 1));
-        if ($requestDays < 1) {
-            return $this->errorResponse('Durasi perpanjangan minimal 1 hari.', 400);
+        if ($peminjaman->status !== Peminjaman::STATUS_DIPINJAM
+            || $peminjaman->status_reservasi !== Peminjaman::STATUS_RESERVASI_DIPINJAM) {
+            return $this->errorResponse('Perpanjangan hanya bisa diajukan saat buku sedang dipinjam.', 400);
+        }
+
+        $requestDays = (int) request()->input('durasi_hari', 1);
+        if ($requestDays !== 1) {
+            return $this->errorResponse('Perpanjangan hanya boleh 1 hari.', 400);
+        }
+
+        if ($peminjaman->jumlah_perpanjangan >= 1) {
+            return $this->errorResponse('Peminjaman ini sudah pernah diperpanjang. Maksimal 1 kali.', 400);
+        }
+
+        if ($peminjaman->tanggal_jatuh_tempo !== null
+            && now()->startOfDay()->greaterThan($peminjaman->tanggal_jatuh_tempo)) {
+            return $this->errorResponse('Peminjaman sudah melewati jatuh tempo, tidak dapat diperpanjang.', 400);
+        }
+
+        $durasiSaatIni = (int) ($peminjaman->durasi_pinjam ?? Pengaturan::get('durasi_peminjaman', '7'));
+
+        if ($durasiSaatIni + $requestDays > 7) {
+            return $this->errorResponse('Durasi peminjaman sudah 7 hari (batas maksimal), tidak dapat diperpanjang.', 400);
         }
 
         $peminjaman->update([
             'tanggal_jatuh_tempo' => $peminjaman->tanggal_jatuh_tempo->addDays($requestDays),
-            'durasi_pinjam' => $peminjaman->durasi_pinjam + $requestDays,
+            'durasi_pinjam' => $durasiSaatIni + $requestDays,
             'jumlah_perpanjangan' => $peminjaman->jumlah_perpanjangan + 1,
         ]);
 
@@ -248,6 +275,10 @@ class PeminjamanController extends Controller
 
         if ($peminjaman->status === 'dikembalikan') {
             return $this->errorResponse('Buku sudah dikembalikan dan dikonfirmasi.', 400);
+        }
+
+        if ($peminjaman->booking_menunggu_ambil) {
+            return $this->errorResponse('Buku belum diserahkan petugas, belum bisa mengunggah bukti pengembalian.', 400);
         }
 
         // Validasi fleksibel: multipart file atau JSON base64
@@ -416,13 +447,16 @@ class PeminjamanController extends Controller
     {
         Peminjaman::query()
             ->where('buku_id', $bukuId)
-            ->where('status_reservasi', Peminjaman::STATUS_RESERVASI_BOOKING)
+            ->whereIn('status_reservasi', [
+                Peminjaman::STATUS_RESERVASI_BOOKING,
+                Peminjaman::STATUS_RESERVASI_SIAP_DIAMBIL,
+            ])
             ->whereDate('tanggal_ambil', '<', today())
             ->chunkById(100, function ($bookings) {
                 foreach ($bookings as $booking) {
                     DB::transaction(function () use ($booking): void {
                         $locked = Peminjaman::whereKey($booking->id)->lockForUpdate()->first();
-                        if (! $locked || ! $locked->is_booking) {
+                        if (! $locked || ! $locked->booking_menunggu_ambil) {
                             return;
                         }
 

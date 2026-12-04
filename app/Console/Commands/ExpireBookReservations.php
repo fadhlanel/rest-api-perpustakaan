@@ -30,14 +30,17 @@ class ExpireBookReservations extends Command
         $count = 0;
 
         Peminjaman::query()
-            ->where('status_reservasi', Peminjaman::STATUS_RESERVASI_BOOKING)
+            ->whereIn('status_reservasi', [
+                Peminjaman::STATUS_RESERVASI_BOOKING,
+                Peminjaman::STATUS_RESERVASI_SIAP_DIAMBIL,
+            ])
             ->whereDate('tanggal_ambil', '<', today())
             ->with('buku')
             ->chunkById(100, function ($bookings) use (&$count): void {
                 foreach ($bookings as $booking) {
                     DB::transaction(function () use ($booking, &$count): void {
                         $locked = Peminjaman::whereKey($booking->id)->lockForUpdate()->first();
-                        if (! $locked || ! $locked->is_booking) {
+                        if (! $locked || ! $locked->booking_menunggu_ambil) {
                             return;
                         }
 

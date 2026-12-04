@@ -51,8 +51,8 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                     <label class="block text-xs font-bold text-slate-600 uppercase mb-2">Durasi Peminjaman (hari)</label>
-                    <input type="number" name="durasi_peminjaman" min="1" max="30" value="{{ old('durasi_peminjaman', $settings['durasi_peminjaman']) }}" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:ring-cyan-500 focus:border-cyan-500" required>
-                    <p class="text-[11px] text-slate-400 mt-1">Standar default: 3 hari.</p>
+                    <input type="number" name="durasi_peminjaman" min="1" max="7" value="{{ old('durasi_peminjaman', $settings['durasi_peminjaman']) }}" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:ring-cyan-500 focus:border-cyan-500" required>
+                    <p class="text-[11px] text-slate-400 mt-1">Standar default: 7 hari. Batas maksimal 7 hari.</p>
                     @error('durasi_peminjaman')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -67,8 +67,8 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 uppercase mb-2">Durasi Perpanjangan (hari)</label>
-                    <input type="number" name="durasi_perpanjangan" min="1" max="14" value="{{ old('durasi_perpanjangan', $settings['durasi_perpanjangan']) }}" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:ring-cyan-500 focus:border-cyan-500" required>
-                    <p class="text-[11px] text-slate-400 mt-1">Tambahan waktu 1x perpanjangan.</p>
+                    <input type="number" name="durasi_perpanjangan" min="1" max="1" value="{{ old('durasi_perpanjangan', $settings['durasi_perpanjangan']) }}" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:ring-cyan-500 focus:border-cyan-500" required>
+                    <p class="text-[11px] text-slate-400 mt-1">Tetap 1 hari, maksimal 1x perpanjangan.</p>
                     @error('durasi_perpanjangan')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
                     @enderror

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Peminjaman;
+use App\Models\Pengaturan;
 use App\Models\Pengembalian;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -23,11 +24,16 @@ class PeminjamanController extends Controller
         $status = $request->string('status')->toString();
         if ($status === 'hampir_tenggat') {
             $query->where('status', 'dipinjam')
-                ->where('status_reservasi', '!=', Peminjaman::STATUS_RESERVASI_BOOKING)
+                ->whereNotIn('status_reservasi', [
+                    Peminjaman::STATUS_RESERVASI_BOOKING,
+                    Peminjaman::STATUS_RESERVASI_SIAP_DIAMBIL,
+                ])
                 ->where('tanggal_jatuh_tempo', '<=', now()->addDay()->toDateString())
                 ->where('tanggal_jatuh_tempo', '>=', $today);
         } elseif ($status === 'booking') {
             $query->where('status_reservasi', Peminjaman::STATUS_RESERVASI_BOOKING);
+        } elseif ($status === 'siap_diambil') {
+            $query->where('status_reservasi', Peminjaman::STATUS_RESERVASI_SIAP_DIAMBIL);
         } elseif ($status === 'expired') {
             $query->where('status_reservasi', Peminjaman::STATUS_RESERVASI_EXPIRED);
         } elseif ($status === 'dibatalkan') {
@@ -41,11 +47,13 @@ class PeminjamanController extends Controller
                 });
         } elseif ($status === 'terlambat') {
             $query->where('status', 'dipinjam')
+                ->where('status_reservasi', Peminjaman::STATUS_RESERVASI_DIPINJAM)
                 ->where('tanggal_jatuh_tempo', '<', $today);
         } elseif ($status === 'dikembalikan') {
             $query->where('status', 'dikembalikan');
         } elseif ($status === 'dipinjam') {
-            $query->where('status', 'dipinjam');
+            $query->where('status', 'dipinjam')
+                ->where('status_reservasi', Peminjaman::STATUS_RESERVASI_DIPINJAM);
         }
 
         if ($request->filled('search')) {
@@ -75,34 +83,52 @@ class PeminjamanController extends Controller
         // Hitung notifikasi & statistik status
         $stats = [
             'hampir_tenggat' => Peminjaman::where('status', 'dipinjam')
-                ->where('status_reservasi', '!=', Peminjaman::STATUS_RESERVASI_BOOKING)
+                ->whereNotIn('status_reservasi', [
+                    Peminjaman::STATUS_RESERVASI_BOOKING,
+                    Peminjaman::STATUS_RESERVASI_SIAP_DIAMBIL,
+                ])
                 ->where('tanggal_jatuh_tempo', '<=', now()->addDay()->toDateString())
                 ->where('tanggal_jatuh_tempo', '>=', $today)
                 ->count(),
             'booking' => Peminjaman::where('status_reservasi', Peminjaman::STATUS_RESERVASI_BOOKING)->count(),
+            'siap_diambil' => Peminjaman::where('status_reservasi', Peminjaman::STATUS_RESERVASI_SIAP_DIAMBIL)->count(),
             'kembali_mandiri' => Peminjaman::where('status', 'dikembalikan')
                 ->whereHas('pengembalian', function ($q) {
                     $q->whereNotNull('foto_bukti')->orWhere('tipe_kembali', 'mandiri');
                 })->count(),
             'sudah_dikembalikan' => Peminjaman::where('status', 'dikembalikan')->count(),
             'terlambat' => Peminjaman::where('status', 'dipinjam')
+                ->where('status_reservasi', Peminjaman::STATUS_RESERVASI_DIPINJAM)
                 ->where('tanggal_jatuh_tempo', '<', $today)
                 ->count(),
-            'dipinjam_aktif' => Peminjaman::where('status', 'dipinjam')->count(),
+            'dipinjam_aktif' => Peminjaman::where('status', 'dipinjam')
+                ->where('status_reservasi', Peminjaman::STATUS_RESERVASI_DIPINJAM)
+                ->count(),
             'bukti_pending' => Peminjaman::buktiPendingKonfirmasi()->count(),
         ];
 
         return view('admin.peminjaman.index', compact('peminjaman', 'stats'));
     }
 
-    /**
-     * Konfirmasi penyerahan buku booking/reservasi fisik kepada siswa.
-     * Stok sudah dikunci sejak reservasi, jadi tidak dipotong lagi di sini.
-     */
-    public function serahkanBuku(Peminjaman $peminjaman)
+    public function siapkanBuku(Peminjaman $peminjaman)
     {
         if (! $peminjaman->is_booking) {
-            return back()->with('error', 'Peminjaman ini bukan reservasi atau buku sudah diserahkan.');
+            return back()->with('error', 'Peminjaman ini tidak menunggu disiapkan.');
+        }
+
+        if (! $peminjaman->booking_belum_expired) {
+            return back()->with('error', 'Reservasi sudah melewati batas pengambilan. Siswa harus membuat reservasi baru.');
+        }
+
+        $peminjaman->update(['status_reservasi' => Peminjaman::STATUS_RESERVASI_SIAP_DIAMBIL]);
+
+        return back()->with('success', "Buku {$peminjaman->buku->judul} siap diambil pada {$peminjaman->tanggal_ambil?->format('d M Y')}.");
+    }
+
+    public function serahkanBuku(Peminjaman $peminjaman)
+    {
+        if ($peminjaman->status_reservasi !== Peminjaman::STATUS_RESERVASI_SIAP_DIAMBIL) {
+            return back()->with('error', 'Buku belum siap diambil atau sudah diserahkan.');
         }
 
         if (! $peminjaman->booking_belum_expired) {
@@ -115,14 +141,13 @@ class PeminjamanController extends Controller
 
         DB::transaction(function () use ($peminjaman) {
             $today = now();
-            $durasi = $peminjaman->durasi_pinjam ?: 3;
+            $durasi = $peminjaman->durasi_pinjam ?: Pengaturan::get('durasi_peminjaman', '7');
 
             $peminjaman->update([
                 'status_reservasi' => Peminjaman::STATUS_RESERVASI_DIPINJAM,
+                'status' => Peminjaman::STATUS_DIPINJAM,
                 'tanggal_pinjam' => $today->toDateString(),
-                'jam_pinjam' => $today->format('H:i'),
                 'tanggal_jatuh_tempo' => $today->copy()->addDays($durasi)->toDateString(),
-                'waktu_jatuh_tempo' => '23:59',
             ]);
         });
 

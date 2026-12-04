@@ -145,12 +145,30 @@ Base URL: `http://127.0.0.1:8000/api/v1` (lokal) atau `https://rest-api-perpusta
 
 | Method | Endpoint | Fungsi |
 |--------|---------|--------|
-| GET | `/peminjaman` | Daftar peminjaman (admin) |
-| POST | `/peminjaman` | Buat peminjaman (siswa) |
+| GET | `/peminjaman` | Daftar peminjaman (admin, filter & search) |
+| POST | `/peminjaman` | Buat peminjaman (siswa): `buku_id`, `nis`, `nama_peminjam`, `tanggal_ambil` (opsional), `durasi_hari` (1–7), `mode` (booking/pinjam) |
 | GET | `/peminjaman/{id}` | Detail peminjaman |
-| POST | `/peminjaman/{id}/perpanjang` | Perpanjang peminjaman (+7 hari) |
+| POST | `/peminjaman/{id}/perpanjang` | Perpanjang peminjaman: body `durasi_hari` (default 1, maks total 7 hari, 1× per peminjaman) |
+| POST | `/peminjaman/{id}/siapkan-buku` | Admin: Siapkan buku (booking → siap_diambil) |
+| POST | `/peminjaman/{id}/serahkan-buku` | Admin: Serahkan buku (siap_diambil → dipinjam, set tanggal_pinjam & jatuh tempo = now + durasi) |
+| POST | `/peminjaman/{id}/return` | Admin: Konfirmasi kembali (dikembalikan) |
+| POST | `/peminjaman/{id}/konfirmasi-kembali` | Admin: Konfirmasi bukti foto pengembalian mandiri |
 | GET | `/pengembalian` | Daftar pengembalian |
 | POST | `/pengembalian` | Buat pengembalian |
+
+---
+
+## Aturan Bisnis Peminjaman (per Manual Book)
+
+| Aspek | Aturan |
+|---|---|
+| **Durasi pinjam** | 1–7 hari kalender, user pilih saat booking; default backend 7 hari |
+| **Perpanjangan** | Maks 1×, tambah 1 hari; total durasi ≤ 7 hari; **tidak boleh** jika sudah 7 hari, sudah terlambat, atau status belum `dipinjam` |
+| **Buku diambil** | Peminjaman aktif **hanya** mulai saat admin klik "Serahkan Buku" (buku fisik keluar perpustakaan). Sebelumnya = pengajuan/reservasi |
+| **Alur status reservasi** | `booking` (Dalam Pengajuan) → `siap_diambil` (Siap Diambil) → `dipinjam` (Sedang Dipinjam) → `dikembalikan` (Dikembalikan) |
+| **Status tambahan** | `dibatalkan` (Pengajuan Dibatalkan), `expired` (Pengajuan Kedaluwarsa — lewat `tanggal_ambil` tanpa diambil) |
+| **Kuota pinjam** | Maks 3 buku aktif per siswa |
+| **Default durasi** | `Pengaturan::durasi_peminjaman` = 7 hari (di admin > Pengaturan) |
 
 ### Pengumuman & Notifikasi
 
@@ -253,7 +271,7 @@ ALTER TABLE buku
 
 - Migration idempoten; `migrate:fresh --seed` aman di lokal.
 - Stok buku: `stok` (total), `stok_tersedia` (tersedia dipinjam) — turunan dari logika peminjaman/pengembalian.
-- Status peminjaman: `dipinjam`, `dikembalikan`.
+- Status peminjaman: `dipinjam`, `dikembalikan`; status_reservasi: `booking`, `siap_diambil`, `dipinjam`, `dibatalkan`, `expired`.
 - Foreign keys: `nullOnDelete` untuk kategori/penulis/penerbit (safe delete tanpa data loss).
 - Sampul: Auto-crop 300×450 (2:3 portrait), disimpan di `storage/app/public/sampul/`.
 - Enum, JSON, FK semua standar Laravel Blueprint — kompatibel MySQL/MariaDB/Railway.

@@ -128,13 +128,14 @@ class ApiPerpustakaanTest extends TestCase
             'nama_peminjam' => 'Budi Santoso',
             'nis' => '20249999',
             'buku_id' => $buku->id,
+            'mode' => 'pinjam',
         ]);
 
         $pinjam->assertCreated()
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.status', 'dipinjam')
             ->assertJsonStructure(['data' => ['tanggal_pinjam', 'tanggal_jatuh_tempo']])
-            ->assertJsonPath('data.tanggal_jatuh_tempo', now()->addDays((int) env('LOAN_DURATION_DAYS', 3))->toDateString());
+            ->assertJsonPath('data.tanggal_jatuh_tempo', now()->addDays((int) env('LOAN_DURATION_DAYS', 7))->toDateString());
 
         $this->assertSame($buku->stok_tersedia - 1, $buku->fresh()->stok_tersedia);
 

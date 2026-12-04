@@ -182,6 +182,11 @@ class UploadBuktiReservationTest extends TestCase
         $stokSetelahBooking = $buku->fresh()->stok_tersedia;
         $this->assertSame($stokAwal - 1, $stokSetelahBooking);
 
+        // Admin siapkan buku dulu: booking -> siap_diambil
+        $this->actingAs($admin)->post(
+            route('admin.peminjaman.siapkan-buku', $bookingId)
+        );
+
         $response = $this->actingAs($admin)->post(
             route('admin.peminjaman.serahkan-buku', $bookingId)
         );
