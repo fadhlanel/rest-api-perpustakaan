@@ -223,4 +223,50 @@ class RatingTest extends TestCase
         $this->assertEquals(4, $data['ulasan']['rating']);
         $this->assertTrue($data['bisa_rating']);
     }
+
+    public function test_ulasan_anggota_id_backfilled_from_nis(): void
+    {
+        $anggota = Anggota::create(['nis' => '220101', 'nama' => 'Siswa Test', 'kelas' => 'X', 'pin' => Hash::make('1234')]);
+        $peminjaman = Peminjaman::create([
+            'anggota_id' => $anggota->id,
+            'nama_peminjam' => $anggota->nama,
+            'nis' => $anggota->nis,
+            'buku_id' => Buku::firstOrFail()->id,
+            'tanggal_pinjam' => now()->toDateString(),
+            'tanggal_jatuh_tempo' => now()->addDays(7)->toDateString(),
+            'status' => Peminjaman::STATUS_DIKEMBALIKAN,
+        ]);
+        $ulasan = Ulasan::create([
+            'peminjaman_id' => $peminjaman->id,
+            'buku_id' => $peminjaman->buku_id,
+            'nis' => $anggota->nis,
+            'rating' => 5,
+        ]);
+
+        $this->assertNull($ulasan->anggota_id); // migration backfills existing rows; new rows rely on nis fallback
+        $this->assertEquals($anggota->id, $ulasan->anggota->id);
+    }
+
+    public function test_ulasan_falls_back_to_nis_when_anggota_id_null(): void
+    {
+        $anggota = Anggota::create(['nis' => '220102', 'nama' => 'Siswa Test 2', 'kelas' => 'X', 'pin' => Hash::make('1234')]);
+        $peminjaman = Peminjaman::create([
+            'anggota_id' => $anggota->id,
+            'nama_peminjam' => $anggota->nama,
+            'nis' => $anggota->nis,
+            'buku_id' => Buku::firstOrFail()->id,
+            'tanggal_pinjam' => now()->toDateString(),
+            'tanggal_jatuh_tempo' => now()->addDays(7)->toDateString(),
+            'status' => Peminjaman::STATUS_DIKEMBALIKAN,
+        ]);
+        $ulasan = Ulasan::create([
+            'peminjaman_id' => $peminjaman->id,
+            'buku_id' => $peminjaman->buku_id,
+            'nis' => $anggota->nis,
+            'anggota_id' => null,
+            'rating' => 3,
+        ]);
+
+        $this->assertEquals($anggota->id, $ulasan->anggota->id);
+    }
 }

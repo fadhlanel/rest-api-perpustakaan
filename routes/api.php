@@ -36,10 +36,10 @@ Route::prefix('v1')->group(function () {
     Route::get('peminjaman/{peminjaman}', [PeminjamanController::class, 'show']);
     Route::post('peminjaman', [PeminjamanController::class, 'store'])->middleware('operational');
     Route::post('peminjaman/{peminjaman}/perpanjang', [PeminjamanController::class, 'extend'])->middleware('operational');
-    Route::post('peminjaman/{peminjaman}/upload-bukti', [PeminjamanController::class, 'uploadBuktiKembali'])->middleware('operational');
+    Route::post('peminjaman/{peminjaman}/upload-bukti', [PeminjamanController::class, 'uploadBuktiKembali'])->middleware('operational', 'throttle:5,1');
     Route::post('peminjaman/{peminjaman}/batalkan-bukti', [PeminjamanController::class, 'batalkanBuktiKembali'])->middleware('operational');
     Route::post('peminjaman/{peminjaman}/batalkan-reservasi', [PeminjamanController::class, 'batalkanReservasi'])->middleware('operational');
-    Route::get('peminjaman/bukti-pending', [PeminjamanController::class, 'buktiPendingKonfirmasi']);
+    Route::get('peminjaman/bukti-pending', [PeminjamanController::class, 'buktiPendingKonfirmasi'])->middleware('auth:sanctum');
 
     // Rating buku (hanya peminjam, buku sudah dikembalikan).
     Route::get('peminjaman/{peminjaman}/rating', [UlasanController::class, 'index']);

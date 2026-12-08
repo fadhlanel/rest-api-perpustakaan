@@ -66,6 +66,18 @@ class Peminjaman extends Model
     ];
 
     /**
+     * Fallback ke config untuk data legacy lama yang durasi_pinjam null.
+     */
+    public function getDurasiPinjamAttribute(?int $value): int
+    {
+        if ($value !== null) {
+            return $value;
+        }
+
+        return (int) Pengaturan::get('durasi_peminjaman', '7');
+    }
+
+    /**
      * Buku yang dipinjam.
      *
      * @return BelongsTo<Buku, $this>
@@ -103,6 +115,16 @@ class Peminjaman extends Model
     public function denda(): HasOne
     {
         return $this->hasOne(Denda::class);
+    }
+
+    /**
+     * Ulasan (rating) untuk peminjaman ini.
+     *
+     * @return HasOne<Ulasan, $this>
+     */
+    public function ulasan(): HasOne
+    {
+        return $this->hasOne(Ulasan::class);
     }
 
     /**

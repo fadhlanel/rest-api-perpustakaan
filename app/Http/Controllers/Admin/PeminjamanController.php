@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Denda;
 use App\Models\Peminjaman;
 use App\Models\Pengaturan;
 use App\Models\Pengembalian;
@@ -173,11 +174,11 @@ class PeminjamanController extends Controller
             $peminjaman->buku->increment('stok_tersedia');
 
             // Cek keterlambatan
-            if (now()->toDateString() > $peminjaman->tanggal_jatuh_tempo->toDateString()) {
+            if (now() > $peminjaman->waktu_jatuh_tempo) {
                 $telat = now()->diffInDays($peminjaman->tanggal_jatuh_tempo);
                 $tarif = (int) Pengaturan::get('tarif_denda_per_hari', '2000');
-                
-                \App\Models\Denda::create([
+
+                Denda::create([
                     'peminjaman_id' => $peminjaman->id,
                     'anggota_id' => $peminjaman->anggota_id,
                     'jumlah_hari_terlambat' => $telat,

@@ -55,6 +55,7 @@ class AdminModulesTest extends TestCase
                 'status_layanan' => 'aktif',
                 'whatsapp_nomor' => '628123456789',
                 'whatsapp_template' => 'Halo {nama} {nis} {kelas}',
+                'tarif_denda_per_hari' => 2000,
             ]);
 
         $response->assertRedirect();

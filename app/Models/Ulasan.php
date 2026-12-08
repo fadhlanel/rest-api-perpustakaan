@@ -17,6 +17,7 @@ class Ulasan extends Model
     protected $fillable = [
         'peminjaman_id',
         'buku_id',
+        'anggota_id',
         'nis',
         'rating',
         'komentar',
@@ -53,6 +54,10 @@ class Ulasan extends Model
      */
     public function anggota(): BelongsTo
     {
+        if ($this->anggota_id) {
+            return $this->belongsTo(Anggota::class, 'anggota_id');
+        }
+
         return $this->belongsTo(Anggota::class, 'nis', 'nis');
     }
 }

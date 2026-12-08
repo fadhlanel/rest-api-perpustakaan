@@ -214,8 +214,10 @@ class PeminjamanController extends Controller
         }
 
         $requestDays = (int) request()->input('durasi_hari', 1);
-        if ($requestDays !== 1) {
-            return $this->errorResponse('Perpanjangan hanya boleh 1 hari.', 400);
+        $durasiPerpanjangMax = (int) Pengaturan::get('durasi_perpanjangan', '1');
+
+        if ($requestDays !== $durasiPerpanjangMax) {
+            return $this->errorResponse("Perpanjangan hanya boleh {$durasiPerpanjangMax} hari.", 400);
         }
 
         if ($peminjaman->jumlah_perpanjangan >= 1) {
@@ -228,9 +230,10 @@ class PeminjamanController extends Controller
         }
 
         $durasiSaatIni = (int) ($peminjaman->durasi_pinjam ?? Pengaturan::get('durasi_peminjaman', '7'));
+        $durasiPeminjamanMax = (int) Pengaturan::get('durasi_peminjaman', '7');
 
-        if ($durasiSaatIni + $requestDays > 7) {
-            return $this->errorResponse('Durasi peminjaman sudah 7 hari (batas maksimal), tidak dapat diperpanjang.', 400);
+        if ($durasiSaatIni + $requestDays > $durasiPeminjamanMax) {
+            return $this->errorResponse("Durasi peminjaman sudah {$durasiPeminjamanMax} hari (batas maksimal), tidak dapat diperpanjang.", 400);
         }
 
         $peminjaman->update([
@@ -430,7 +433,7 @@ class PeminjamanController extends Controller
      */
     private function relations(): array
     {
-        $relations = ['buku.kategori', 'buku.penulis', 'buku.penerbit', 'pengembalian'];
+        $relations = ['buku.kategori', 'buku.penulis', 'buku.penerbit', 'pengembalian', 'denda'];
 
         if (Schema::hasTable('ulasan')) {
             $relations[] = 'ulasan';
@@ -451,7 +454,7 @@ class PeminjamanController extends Controller
                 Peminjaman::STATUS_RESERVASI_BOOKING,
                 Peminjaman::STATUS_RESERVASI_SIAP_DIAMBIL,
             ])
-            ->whereDate('tanggal_ambil', '<', today())
+            ->whereDate('tanggal_ambil', '<=', today()->subDay())
             ->chunkById(100, function ($bookings) {
                 foreach ($bookings as $booking) {
                     DB::transaction(function () use ($booking): void {

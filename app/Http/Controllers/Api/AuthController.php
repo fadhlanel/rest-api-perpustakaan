@@ -206,6 +206,6 @@ class AuthController extends Controller
 
     private function profileData(Anggota $anggota): array
     {
-        return $anggota->only(['id', 'nis', 'nama', 'kelas', 'email', 'telepon', 'pin', 'pin_reset_at']);
+        return $anggota->only(['id', 'nis', 'nama', 'kelas', 'email', 'telepon']);
     }
 }
