@@ -171,6 +171,20 @@ class PeminjamanController extends Controller
             ]);
 
             $peminjaman->buku->increment('stok_tersedia');
+
+            // Cek keterlambatan
+            if (now()->toDateString() > $peminjaman->tanggal_jatuh_tempo->toDateString()) {
+                $telat = now()->diffInDays($peminjaman->tanggal_jatuh_tempo);
+                $tarif = (int) Pengaturan::get('tarif_denda_per_hari', '2000');
+                
+                \App\Models\Denda::create([
+                    'peminjaman_id' => $peminjaman->id,
+                    'anggota_id' => $peminjaman->anggota_id,
+                    'jumlah_hari_terlambat' => $telat,
+                    'nominal' => $telat * $tarif,
+                    'status_pembayaran' => 'belum_lunas',
+                ]);
+            }
         });
 
         return back()->with('success', 'Buku berhasil dikembalikan.');

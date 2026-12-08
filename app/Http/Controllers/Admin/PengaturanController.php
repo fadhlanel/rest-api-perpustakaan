@@ -26,6 +26,7 @@ class PengaturanController extends Controller
             'nama_perpustakaan' => ['required', 'string', 'max:100'],
             'nama_sekolah' => ['required', 'string', 'max:100'],
             'durasi_peminjaman' => ['required', 'integer', 'min:1', 'max:7'],
+            'tarif_denda_per_hari' => ['required', 'integer', 'min:0'],
             'batas_buku' => ['required', 'integer', 'min:1', 'max:10'],
             'durasi_perpanjangan' => ['required', 'integer', 'min:1', 'max:1'],
             'status_layanan' => ['required', 'in:aktif,pemeliharaan,tutup'],

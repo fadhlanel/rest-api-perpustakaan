@@ -48,19 +48,27 @@
                 <p class="text-xs text-slate-500">Parameter yang menentukan durasi jatuh tempo transaksi sirkulasi.</p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div>
                     <label class="block text-xs font-bold text-slate-600 uppercase mb-2">Maks Durasi Peminjaman (hari)</label>
                     <input type="number" name="durasi_peminjaman" min="1" max="7" value="{{ old('durasi_peminjaman', $settings['durasi_peminjaman']) }}" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:ring-cyan-500 focus:border-cyan-500" required>
-                    <p class="text-[11px] text-slate-400 mt-1">Standar default: 7 hari. Batas maksimal 7 hari.</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Standar default: 7 hari.</p>
                     @error('durasi_peminjaman')
+                        <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-2">Tarif Denda per Hari (Rp)</label>
+                    <input type="number" name="tarif_denda_per_hari" min="0" value="{{ old('tarif_denda_per_hari', $settings['tarif_denda_per_hari']) }}" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:ring-cyan-500 focus:border-cyan-500" required>
+                    <p class="text-[11px] text-slate-400 mt-1">Denda keterlambatan pengembalian.</p>
+                    @error('tarif_denda_per_hari')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 uppercase mb-2">Maks Buku per Siswa</label>
                     <input type="number" name="batas_buku" min="1" max="10" value="{{ old('batas_buku', $settings['batas_buku']) }}" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:ring-cyan-500 focus:border-cyan-500" required>
-                    <p class="text-[11px] text-slate-400 mt-1">Batas pinjaman aktif bersamaan.</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Batas pinjaman aktif.</p>
                     @error('batas_buku')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -68,7 +76,7 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-600 uppercase mb-2">Maks Durasi Perpanjangan (hari)</label>
                     <input type="number" name="durasi_perpanjangan" min="1" max="1" value="{{ old('durasi_perpanjangan', $settings['durasi_perpanjangan']) }}" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:ring-cyan-500 focus:border-cyan-500" required>
-                    <p class="text-[11px] text-slate-400 mt-1">Tetap 1 hari, maksimal 1x perpanjangan.</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Maksimal 1x perpanjangan.</p>
                     @error('durasi_perpanjangan')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
                     @enderror

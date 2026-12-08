@@ -13,7 +13,7 @@ class ConfigController extends Controller
         $config = [];
         foreach (Pengaturan::DEFAULTS as $key => $default) {
             $val = Pengaturan::get($key, $default);
-            $config[$key] = in_array($key, ['durasi_peminjaman', 'batas_buku', 'durasi_perpanjangan'], true)
+            $config[$key] = in_array($key, ['durasi_peminjaman', 'batas_buku', 'durasi_perpanjangan', 'tarif_denda_per_hari'], true)
                 ? (int) $val
                 : $val;
         }

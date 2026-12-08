@@ -96,13 +96,13 @@ class Peminjaman extends Model
     }
 
     /**
-     * Ulasan (rating) dari peminjaman ini.
+     * Denda terkait peminjaman.
      *
-     * @return HasOne<Ulasan, $this>
+     * @return HasOne<Denda, $this>
      */
-    public function ulasan(): HasOne
+    public function denda(): HasOne
     {
-        return $this->hasOne(Ulasan::class);
+        return $this->hasOne(Denda::class);
     }
 
     /**

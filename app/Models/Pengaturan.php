@@ -23,6 +23,7 @@ class Pengaturan extends Model
         'durasi_peminjaman' => '7',
         'batas_buku' => '3',
         'durasi_perpanjangan' => '1',
+        'tarif_denda_per_hari' => '2000',
         'status_layanan' => 'aktif',
         'whatsapp_nomor' => '081234567890',
         'whatsapp_template' => 'Halo Pustakawan, saya {nama} (NIS: {nis}) ingin bertanya perihal layanan perpustakaan.',
