@@ -25,6 +25,7 @@ class ProfilController extends Controller
         $rules = [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,'.$user->id],
+            'foto' => ['nullable', 'image', 'mimes:jpeg,png,jpg', 'max:2048'],
         ];
 
         if ($request->filled('password')) {
@@ -35,6 +36,14 @@ class ProfilController extends Controller
 
         $user->name = $data['name'];
         $user->email = $data['email'];
+
+        if ($request->hasFile('foto')) {
+            if ($user->foto && \Illuminate\Support\Facades\Storage::disk('public')->exists($user->foto)) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($user->foto);
+            }
+            $path = $request->file('foto')->store('admin-photos', 'public');
+            $user->foto = $path;
+        }
 
         if ($request->filled('password')) {
             $user->password = Hash::make($data['password']);

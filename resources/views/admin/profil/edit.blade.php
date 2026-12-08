@@ -9,9 +9,27 @@
 </div>
 
 <div class="max-w-2xl bg-white rounded-xl border border-slate-200 shadow-sm p-6">
-    <form action="{{ route('admin.profil.update') }}" method="POST" class="space-y-6">
+    <form action="{{ route('admin.profil.update') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
         @csrf
         @method('PUT')
+
+        <div class="flex items-center gap-4 pb-4 border-b border-slate-100">
+            @if($user->foto)
+                <img src="{{ asset('storage/' . $user->foto) }}" alt="{{ $user->name }}" class="w-16 h-16 rounded-full object-cover border border-slate-200 shadow-xs">
+            @else
+                <div class="w-16 h-16 bg-cyan-700 text-white rounded-full flex items-center justify-center font-bold text-xl uppercase shadow-xs">
+                    {{ substr($user->name, 0, 1) }}
+                </div>
+            @endif
+            <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Foto Profil</label>
+                <input type="file" name="foto" accept="image/png,image/jpeg,image/jpg" class="text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-cyan-50 file:text-cyan-700 hover:file:bg-cyan-100">
+                <p class="text-[11px] text-slate-400 mt-1">Format: JPG, JPEG, PNG (Maks 2MB).</p>
+                @error('foto')
+                    <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+        </div>
 
         <div>
             <label class="block text-xs font-bold text-slate-600 uppercase mb-2">Nama Lengkap</label>
