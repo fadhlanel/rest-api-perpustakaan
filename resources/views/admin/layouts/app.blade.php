@@ -1,9 +1,17 @@
 @php
     $namaPerpustakaan = \App\Models\Pengaturan::get('nama_perpustakaan');
     $namaSekolah = \App\Models\Pengaturan::get('nama_sekolah');
-    $masterDataIssues = \App\Support\MasterDataIssues::all();
-    $masterDataIssueTotal = $masterDataIssues->sum('count');
-    $masterDataIssueFingerprint = $masterDataIssues->pluck('type')->implode('|');
+    $masterDataIssues = collect();
+    $masterDataIssueTotal = 0;
+    $masterDataIssueFingerprint = '';
+
+    try {
+        $masterDataIssues = \App\Support\MasterDataIssues::all();
+        $masterDataIssueTotal = $masterDataIssues->sum('count');
+        $masterDataIssueFingerprint = $masterDataIssues->pluck('type')->implode('|');
+    } catch (\Throwable $exception) {
+        report($exception);
+    }
 @endphp
 <!DOCTYPE html>
 <html lang="id">
