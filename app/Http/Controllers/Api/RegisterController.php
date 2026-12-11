@@ -120,11 +120,12 @@ class RegisterController extends Controller
                 expiryMinutes: OtpService::OTP_EXPIRY_MINUTES
             ));
         } catch (\Throwable $e) {
-            // Log error but don't expose to user
-            \Log::error('Failed to send OTP email', [
-                'error' => $e->getMessage(),
-                'email' => $data['email'],
-            ]);
+            report($e);
+
+            return $this->errorResponse(
+                'Kode OTP gagal dikirim. Periksa konfigurasi email server, lalu coba lagi.',
+                503
+            );
         }
 
         // Create encrypted registration token
@@ -257,10 +258,12 @@ class RegisterController extends Controller
                 expiryMinutes: OtpService::OTP_EXPIRY_MINUTES
             ));
         } catch (\Throwable $e) {
-            \Log::error('Failed to resend OTP email', [
-                'error' => $e->getMessage(),
-                'email' => $tokenData['email'],
-            ]);
+            report($e);
+
+            return $this->errorResponse(
+                'Kode OTP gagal dikirim. Periksa konfigurasi email server, lalu coba lagi.',
+                503
+            );
         }
 
         return $this->successResponse([
