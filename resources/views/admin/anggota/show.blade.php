@@ -16,17 +16,40 @@
             {{ $anggota->nama }}
         </h1>
         <p class="text-slate-500 mt-1 text-sm">
-            NIS: <span class="font-mono font-semibold text-blue-800">{{ $anggota->nis }}</span> 
-            <span class="mx-1 text-slate-300">•</span> 
+            NIS: <span class="font-mono font-semibold text-blue-800">{{ $anggota->nis ?? $anggota->temp_nis ?? '-' }}</span>
+            <span class="mx-1 text-slate-300">•</span>
             Kelas: <span class="font-medium text-slate-700">{{ $anggota->kelas ?? '-' }}</span>
+            <span class="mx-1 text-slate-300">•</span>
+            Email: <span class="text-slate-700">{{ $anggota->email ?: '-' }}</span>
             @if($anggota->telepon)
                 <span class="mx-1 text-slate-300">•</span>
                 Telp: <span class="text-slate-700">{{ $anggota->telepon }}</span>
             @endif
         </p>
     </div>
-    <div>
-        <a href="{{ route('admin.anggota.index') }}" class="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl shadow-sm hover:bg-slate-50 hover:border-slate-300 transition w-full sm:w-auto">
+    <div class="flex items-center gap-2">
+        <a href="{{ route('admin.anggota.edit', $anggota) }}" class="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl shadow-sm hover:bg-slate-50 hover:border-slate-300 transition">
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+            Edit
+        </a>
+        @if($anggota->status === 'blocked')
+            <form method="POST" action="{{ route('admin.anggota.unblock', $anggota) }}"
+                  data-confirm="Buka blokir akun {{ $anggota->nama }}?">
+                @csrf
+                <button type="submit" class="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl hover:bg-amber-100 transition">
+                    Buka Blokir
+                </button>
+            </form>
+        @else
+            <form method="POST" action="{{ route('admin.anggota.block', $anggota) }}"
+                  data-confirm="Blokir akun {{ $anggota->nama }}? Jika sedang login di aplikasi, sesinya akan berakhir.">
+                @csrf
+                <button type="submit" class="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl shadow-sm hover:bg-slate-50 hover:border-slate-300 transition">
+                    Blokir
+                </button>
+            </form>
+        @endif
+        <a href="{{ route('admin.anggota.index') }}" class="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl shadow-sm hover:bg-slate-50 hover:border-slate-300 transition">
             <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
             Kembali
         </a>

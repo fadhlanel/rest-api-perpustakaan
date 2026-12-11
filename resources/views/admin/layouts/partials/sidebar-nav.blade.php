@@ -7,6 +7,9 @@
         $pendingPermintaan = 0;
 
         try {
+            // Angka notifikasi sengaja menghitung seluruh pengembalian mandiri
+            // (termasuk yang sudah dikonfirmasi) agar tidak hilang setelah admin
+            // menekan konfirmasi. Notifikasi ini permanen sampai data dihapus.
             $notifPeminjamanKembaliMandiri = \App\Models\Peminjaman::where('status', 'dikembalikan')
                 ->whereHas('pengembalian', fn ($query) => $query->whereNotNull('foto_bukti')->orWhere('tipe_kembali', 'mandiri'))
                 ->count();
@@ -62,7 +65,7 @@
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
         <span class="flex-1">Peminjaman & Kembali</span>
         @if ($notifPeminjamanKembaliMandiri > 0)
-            <span class="inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-blue-400 text-[#092b72] text-[9px] font-bold" title="{{ $notifPeminjamanKembaliMandiri }} siswa mengembalikan dengan bukti foto">{{ $notifPeminjamanKembaliMandiri }}</span>
+            <span class="inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-blue-400 text-[#092b72] text-[9px] font-bold" title="{{ $notifPeminjamanKembaliMandiri }} pengembalian dengan bukti foto">{{ $notifPeminjamanKembaliMandiri }}</span>
         @elseif ($notifPeminjamanHampirTenggat > 0)
             <span class="inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-amber-400 text-[#092b72] text-[9px] font-bold" title="{{ $notifPeminjamanHampirTenggat }} buku hampir jatuh tempo">{{ $notifPeminjamanHampirTenggat }}</span>
         @endif

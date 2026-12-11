@@ -58,7 +58,12 @@ class RegisterController extends Controller
 
         // Check if NIS already exists
         $existingByNis = Anggota::where('nis', $data['nis'])->first();
-        if ($existingByNis) {
+        $isClaimablePlaceholder = $existingByNis
+            && $existingByNis->status === 'pending'
+            && blank($existingByNis->email)
+            && blank($existingByNis->password);
+
+        if ($existingByNis && ! $isClaimablePlaceholder) {
             throw ValidationException::withMessages([
                 'nis' => 'NIS sudah terdaftar.',
             ]);
@@ -74,14 +79,27 @@ class RegisterController extends Controller
             ]);
         }
 
-        // Create anggota with pending status
-        $anggota = Anggota::create([
-            'nis' => $data['nis'],
-            'nama' => $data['nama'],
-            'email' => $data['email'],
-            'password' => Hash::make($data['password']),
-            'status' => 'pending',
-        ]);
+        if ($isClaimablePlaceholder) {
+            // Akun yang dibuat admin lewat bulk add: klaim baris yang sama agar
+            // NIS, nama, dan kelas dari admin dipertahankan.
+            $existingByNis->forceFill([
+                'nama' => $data['nama'],
+                'email' => $data['email'],
+                'password' => Hash::make($data['password']),
+                'status' => 'pending',
+            ])->save();
+
+            $anggota = $existingByNis;
+        } else {
+            // Create anggota with pending status
+            $anggota = Anggota::create([
+                'nis' => $data['nis'],
+                'nama' => $data['nama'],
+                'email' => $data['email'],
+                'password' => Hash::make($data['password']),
+                'status' => 'pending',
+            ]);
+        }
 
         // Generate OTP
         $otp = $this->otpService->generateOtp();
@@ -153,13 +171,14 @@ class RegisterController extends Controller
             return $this->errorResponse('Kode verifikasi salah atau sudah kedaluwarsa.', 400);
         }
 
-        // Check if NIS exists in database (pre-registered by admin)
+        // Akun hasil bulk add (pre_registered) langsung aktif setelah klaim NIS
+        // dan verifikasi email; akun baru tetap menunggu persetujuan admin.
         $nisExists = Anggota::where('nis', $anggota->nis)
             ->where('id', '!=', $anggota->id)
             ->exists();
 
-        if ($nisExists) {
-            // NIS already exists, activate immediately
+        if ($anggota->pre_registered || $nisExists) {
+            // NIS sudah terdaftar (pre-registered), aktifkan langsung
             $anggota->update([
                 'status' => 'active',
                 'email_verified_at' => now(),

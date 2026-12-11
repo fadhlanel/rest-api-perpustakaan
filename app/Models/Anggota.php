@@ -22,6 +22,7 @@ class Anggota extends Model
         'temp_nis',
         'email_verified_at',
         'status',
+        'pre_registered',
         'registered_at',
         'api_token_hash',
     ];
@@ -31,6 +32,7 @@ class Anggota extends Model
     protected $casts = [
         'email_verified_at' => 'datetime',
         'registered_at' => 'datetime',
+        'pre_registered' => 'boolean',
     ];
 
     public function isActive(): bool

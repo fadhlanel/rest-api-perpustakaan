@@ -49,6 +49,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('master/{type}/{id}', [MasterController::class, 'destroy'])->name('master.destroy');
         Route::post('anggota/{anggota}/approve', [AnggotaController::class, 'approve'])->name('anggota.approve');
         Route::post('anggota/{anggota}/reject', [AnggotaController::class, 'reject'])->name('anggota.reject');
+        Route::post('anggota/{anggota}/block', [AnggotaController::class, 'block'])->name('anggota.block');
+        Route::post('anggota/{anggota}/unblock', [AnggotaController::class, 'unblock'])->name('anggota.unblock');
+        Route::get('anggota/bulk', [AnggotaController::class, 'bulkForm'])->name('anggota.bulk');
+        Route::post('anggota/bulk/preview', [AnggotaController::class, 'bulkPreview'])->name('anggota.bulk.preview');
+        Route::post('anggota/bulk/store', [AnggotaController::class, 'bulkStore'])->name('anggota.bulk.store');
+        Route::get('anggota/bulk/template', [AnggotaController::class, 'bulkTemplate'])->name('anggota.bulk.template');
         Route::resource('anggota', AnggotaController::class)
             ->parameters(['anggota' => 'anggota']);
         Route::resource('pengumuman', PengumumanController::class)->only(['index', 'store', 'update', 'destroy']);
