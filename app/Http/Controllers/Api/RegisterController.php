@@ -22,11 +22,35 @@ class RegisterController extends Controller
         private EmailDomainService $emailDomainService
     ) {}
 
+    public function checkNis(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'nis' => ['required', 'digits_between:4,20'],
+        ]);
+
+        $anggota = Anggota::where('nis', $data['nis'])->first();
+
+        if (! $anggota) {
+            return $this->errorResponse('NIS belum terdaftar.', 404);
+        }
+
+        if ($anggota->status === 'blocked') {
+            return $this->errorResponse('Akun dengan NIS ini diblokir.', 422);
+        }
+
+        return $this->successResponse([
+            'nama' => $anggota->nama,
+            'kelas' => $anggota->kelas,
+            'is_registered' => filled($anggota->email),
+            'is_verified' => filled($anggota->email_verified_at),
+        ], 'NIS terverifikasi.');
+    }
+
     public function register(Request $request): JsonResponse
     {
         $data = $request->validate([
             'nama' => ['required', 'string', 'min:3', 'max:255'],
-            'nis' => ['required', 'string', 'min:4', 'max:20', 'regex:/^[a-zA-Z0-9]+$/'],
+            'nis' => ['required', 'digits_between:4,20'],
             'email' => ['required', 'email', 'max:255'],
             'password' => ['required', 'string', 'min:8', 'max:25'],
             'password_confirmation' => ['required', 'string'],

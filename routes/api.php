@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
     // Registration endpoints
+    Route::get('register/check-nis', [RegisterController::class, 'checkNis']);
     Route::post('register', [RegisterController::class, 'register']);
     Route::post('register/verify', [RegisterController::class, 'verify']);
     Route::post('register/resend', [RegisterController::class, 'resend']);
