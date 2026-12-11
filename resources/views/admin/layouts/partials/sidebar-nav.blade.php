@@ -1,6 +1,24 @@
 <nav class="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
     @php
         $issueCounts = $masterDataIssues->pluck('count', 'type');
+        $notifPeminjamanKembaliMandiri = 0;
+        $notifPeminjamanHampirTenggat = 0;
+        $pendingRegistrasi = 0;
+        $pendingPermintaan = 0;
+
+        try {
+            $notifPeminjamanKembaliMandiri = \App\Models\Peminjaman::where('status', 'dikembalikan')
+                ->whereHas('pengembalian', fn ($query) => $query->whereNotNull('foto_bukti')->orWhere('tipe_kembali', 'mandiri'))
+                ->count();
+            $notifPeminjamanHampirTenggat = \App\Models\Peminjaman::where('status', 'dipinjam')
+                ->where('tanggal_jatuh_tempo', '<=', now()->addDay()->toDateString())
+                ->where('tanggal_jatuh_tempo', '>=', now()->toDateString())
+                ->count();
+            $pendingRegistrasi = \App\Models\Anggota::where('status', 'pending_approval')->count();
+            $pendingPermintaan = \App\Models\ProfileEditRequest::where('status', 'pending')->count();
+        } catch (\Throwable $exception) {
+            report($exception);
+        }
     @endphp
     <div class="py-2 text-[10px] font-bold text-white/40 uppercase tracking-widest px-3">Ringkasan</div>
     <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('admin.dashboard') ? 'bg-white/20 text-white' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
