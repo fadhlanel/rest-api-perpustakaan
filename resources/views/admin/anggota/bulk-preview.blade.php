@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Preview Bulk Add Anggota')
+@section('title', 'Pratinjau Tambah Banyak Anggota')
 
 @section('content')
 <div class="mb-6">
@@ -9,7 +9,7 @@
         <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
         <a href="{{ route('admin.anggota.index') }}" class="hover:text-blue-700 font-medium">Data Siswa / Anggota</a>
         <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-        <a href="{{ route('admin.anggota.bulk') }}" class="hover:text-blue-700 font-medium">Bulk Add</a>
+        <a href="{{ route('admin.anggota.bulk') }}" class="hover:text-blue-700 font-medium">Tambah Banyak</a>
         <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
         <span class="text-slate-800 font-medium">Preview</span>
     </div>

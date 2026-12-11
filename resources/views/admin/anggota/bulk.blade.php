@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Bulk Add Siswa / Anggota')
+@section('title', 'Tambah Banyak Siswa / Anggota')
 
 @section('content')
 <div class="mb-6">
@@ -9,9 +9,9 @@
         <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
         <a href="{{ route('admin.anggota.index') }}" class="hover:text-blue-700 font-medium">Data Siswa / Anggota</a>
         <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-        <span class="text-slate-800 font-medium">Bulk Add</span>
+        <span class="text-slate-800 font-medium">Tambah Banyak</span>
     </div>
-    <h2 class="text-2xl font-bold text-slate-800">Bulk Add Siswa / Anggota</h2>
+    <h2 class="text-2xl font-bold text-slate-800">Tambah Banyak Siswa / Anggota</h2>
     <p class="text-slate-500 text-sm mt-1">Impor banyak siswa sekaligus dari file CSV berisi Nama, NIS, dan Kelas.</p>
 </div>
 
