@@ -1,18 +1,24 @@
 <nav class="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
     @php
         $issueCounts = $masterDataIssues->pluck('count', 'type');
-        $notifPeminjamanKembaliMandiri = 0;
+        $notifBuktiKembali = 0;
+        $notifPersiapanBuku = 0;
         $notifPeminjamanHampirTenggat = 0;
         $pendingRegistrasi = 0;
         $pendingPermintaan = 0;
 
         try {
-            // Angka notifikasi sengaja menghitung seluruh pengembalian mandiri
-            // (termasuk yang sudah dikonfirmasi) agar tidak hilang setelah admin
-            // menekan konfirmasi. Notifikasi ini permanen sampai data dihapus.
-            $notifPeminjamanKembaliMandiri = \App\Models\Peminjaman::where('status', 'dikembalikan')
-                ->whereHas('pengembalian', fn ($query) => $query->whereNotNull('foto_bukti')->orWhere('tipe_kembali', 'mandiri'))
+            // Hitung pengembalian mandiri yang belum dikonfirmasi (Perlu Cek Bukti)
+            $notifBuktiKembali = \App\Models\Peminjaman::where('status', 'dikembalikan')
+                ->whereHas('pengembalian', fn ($q) => $q->where('tipe_kembali', 'mandiri')
+                    ->where('status_kembali', 'menunggu_konfirmasi'))
                 ->count();
+
+            // Hitung buku yang sudah disetujui tapi belum diambil (Perlu Disiapkan)
+            $notifPersiapanBuku = \App\Models\Peminjaman::where('status', 'disetujui')
+                ->whereNull('tgl_ambil')
+                ->count();
+
             $notifPeminjamanHampirTenggat = \App\Models\Peminjaman::where('status', 'dipinjam')
                 ->where('tanggal_jatuh_tempo', '<=', now()->addDay()->toDateString())
                 ->where('tanggal_jatuh_tempo', '>=', now()->toDateString())
@@ -64,8 +70,10 @@
     <a href="{{ route('admin.peminjaman.index') }}" class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('admin.peminjaman.*') ? 'bg-white/20 text-white' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
         <span class="flex-1">Peminjaman & Kembali</span>
-        @if ($notifPeminjamanKembaliMandiri > 0)
-            <span class="inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-blue-400 text-[#092b72] text-[9px] font-bold" title="{{ $notifPeminjamanKembaliMandiri }} pengembalian dengan bukti foto">{{ $notifPeminjamanKembaliMandiri }}</span>
+        @if ($notifBuktiKembali > 0)
+            <span class="inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-blue-400 text-[#092b72] text-[9px] font-bold" title="{{ $notifBuktiKembali }} pengembalian perlu cek bukti">{{ $notifBuktiKembali }}</span>
+        @elseif ($notifPersiapanBuku > 0)
+            <span class="inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-green-400 text-[#092b72] text-[9px] font-bold" title="{{ $notifPersiapanBuku }} buku perlu disiapkan">{{ $notifPersiapanBuku }}</span>
         @elseif ($notifPeminjamanHampirTenggat > 0)
             <span class="inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-amber-400 text-[#092b72] text-[9px] font-bold" title="{{ $notifPeminjamanHampirTenggat }} buku hampir jatuh tempo">{{ $notifPeminjamanHampirTenggat }}</span>
         @endif
