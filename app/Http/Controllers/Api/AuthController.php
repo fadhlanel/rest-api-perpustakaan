@@ -7,7 +7,6 @@ use App\Models\Anggota;
 use App\Models\ProfileEditRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
@@ -17,52 +16,35 @@ class AuthController extends Controller
     {
         $data = $request->validate([
             'nis' => ['required', 'string', 'max:20'],
-            'pin' => ['required', 'string', 'max:255'],
+            'password' => ['required', 'string', 'min:8', 'max:25'],
         ]);
-        $anggota = Anggota::where('nis', $data['nis'])->first();
 
-        // Cek jika PIN belum di-set (reset oleh admin)
-        if ($anggota && is_null($anggota->pin)) {
-            return $this->successResponse([
-                'token' => null,
-                'siswa' => $this->profileData($anggota),
-                'pin_reset' => true,
-            ], 'PIN belum diatur. Silakan buat PIN baru.');
+        // Find by NIS or temp_nis for pending approval
+        $anggota = Anggota::where('nis', $data['nis'])
+            ->orWhere('temp_nis', $data['nis'])
+            ->first();
+
+        if (! $anggota || ! Hash::check($data['password'], $anggota->password)) {
+            return $this->errorResponse('NIS atau password salah.', 401);
         }
 
-        if (! $anggota || ! $this->verifyPin($data['pin'], $anggota->pin)) {
-            return $this->errorResponse('NIS atau PIN salah.', 401);
+        // Check account status
+        if ($anggota->status === 'blocked') {
+            return $this->errorResponse('Akun Anda diblokir.', 403);
         }
 
-        $token = Str::random(80);
-        $anggota->forceFill(['api_token_hash' => hash('sha256', $token)])->save();
-
-        return $this->successResponse(['token' => $token, 'siswa' => $this->profileData($anggota)], 'Login berhasil.');
-    }
-
-    public function resetPin(Request $request): JsonResponse
-    {
-        $data = $request->validate([
-            'nis' => ['required', 'string', 'max:20'],
-            'pin_baru' => ['required', 'digits:6'],
-        ]);
-        $anggota = Anggota::where('nis', $data['nis'])->first();
-
-        if (! $anggota || ! is_null($anggota->pin)) {
-            return $this->errorResponse('Reset PIN tidak tersedia.', 422);
+        if ($anggota->status === 'pending') {
+            return $this->errorResponse('Email belum diverifikasi. Silakan verifikasi email terlebih dahulu.', 403);
         }
 
-        $anggota->update([
-            'pin' => Crypt::encryptString($data['pin_baru']),
-            'pin_reset_at' => null,
-        ]);
         $token = Str::random(80);
         $anggota->forceFill(['api_token_hash' => hash('sha256', $token)])->save();
 
         return $this->successResponse([
             'token' => $token,
             'siswa' => $this->profileData($anggota),
-        ], 'PIN berhasil dibuat.');
+            'status' => $anggota->status,
+        ], 'Login berhasil.');
     }
 
     public function profile(Request $request): JsonResponse
@@ -92,7 +74,7 @@ class AuthController extends Controller
             'kelas' => ['sometimes', 'required', 'string', 'max:255'],
             'email' => ['nullable', 'email', 'max:255', 'unique:anggota,email,'.$anggota->id],
             'telepon' => ['nullable', 'string', 'max:20'],
-            'pin' => ['nullable', 'string', 'min:4', 'max:6'],
+            'password' => ['nullable', 'string', 'min:8', 'max:25'],
         ]);
 
         $perubahan = collect($data)->filter(
@@ -140,7 +122,7 @@ class AuthController extends Controller
     /**
      * Ganti PIN berlaku langsung, tetapi hanya bila PIN lama benar.
      */
-    public function changePin(Request $request): JsonResponse
+    public function changePassword(Request $request): JsonResponse
     {
         $anggota = $this->authenticatedStudent($request);
 
@@ -149,45 +131,20 @@ class AuthController extends Controller
         }
 
         $data = $request->validate([
-            'pin_lama' => ['required', 'string'],
-            'pin_baru' => ['required', 'string', 'min:4', 'max:6'],
+            'current_password' => ['required', 'string'],
+            'password' => ['required', 'string', 'min:8', 'max:25', 'confirmed'],
         ]);
 
-        // Jika PIN lama null (reset), pin_lama bisa kosong
-        if ($anggota->pin !== null && ! $this->verifyPin($data['pin_lama'], $anggota->pin)) {
-            return $this->errorResponse('PIN lama tidak sesuai.', 422);
+        // Verify current password
+        if (! Hash::check($data['current_password'], $anggota->password)) {
+            return $this->errorResponse('Password lama tidak sesuai.', 422);
         }
 
         $anggota->update([
-            'pin' => Crypt::encryptString($data['pin_baru']),
-            'pin_reset_at' => null,
+            'password' => Hash::make($data['password']),
         ]);
 
-        return $this->successResponse(['siswa' => $this->profileData($anggota)], 'PIN berhasil diperbarui.');
-    }
-
-    public function pinResetStatus(Request $request): JsonResponse
-    {
-        $anggota = $this->authenticatedStudent($request);
-
-        if (! $anggota) {
-            return $this->errorResponse('Token tidak valid.', 401);
-        }
-
-        return $this->successResponse([
-            'pin_reset_at' => $anggota->pin_reset_at,
-            'pin_is_null' => is_null($anggota->pin),
-        ], 'Status reset PIN.');
-    }
-
-    private function verifyPin(string $inputPin, string $encryptedPin): bool
-    {
-        try {
-            return Crypt::decryptString($encryptedPin) === $inputPin;
-        } catch (\Exception $e) {
-            // Fallback: cek jika masih bcrypt hash (data lama)
-            return Hash::check($inputPin, $encryptedPin);
-        }
+        return $this->successResponse(['siswa' => $this->profileData($anggota)], 'Password berhasil diperbarui.');
     }
 
     private function pendingCount(Anggota $anggota): int
@@ -206,6 +163,14 @@ class AuthController extends Controller
 
     private function profileData(Anggota $anggota): array
     {
-        return $anggota->only(['id', 'nis', 'nama', 'kelas', 'email', 'telepon']);
+        return [
+            'id' => $anggota->id,
+            'nis' => $anggota->nis ?? $anggota->temp_nis,
+            'nama' => $anggota->nama,
+            'kelas' => $anggota->kelas,
+            'email' => $anggota->email,
+            'telepon' => $anggota->telepon,
+            'status' => $anggota->status,
+        ];
     }
 }

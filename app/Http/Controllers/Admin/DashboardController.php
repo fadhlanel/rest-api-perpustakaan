@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Anggota;
 use App\Models\Buku;
 use App\Models\Kategori;
 use App\Models\Peminjaman;
@@ -21,6 +22,7 @@ class DashboardController extends Controller
             'total_eksemplar' => 0,
             'tersedia' => 0,
             'dipinjam' => 0,
+            'pending_registrations' => 0,
             'database_ok' => false,
             'status_layanan' => Pengaturan::get('status_layanan', 'aktif'),
         ];
@@ -34,6 +36,7 @@ class DashboardController extends Controller
                 'total_eksemplar' => Buku::sum('stok'),
                 'tersedia' => Buku::sum('stok_tersedia'),
                 'dipinjam' => Peminjaman::where('status', Peminjaman::STATUS_DIPINJAM)->count(),
+                'pending_registrations' => Anggota::where('status', 'pending_approval')->count(),
                 'database_ok' => true,
             ];
 

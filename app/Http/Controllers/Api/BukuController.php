@@ -40,6 +40,7 @@ class BukuController extends Controller
             ->when($request->filled('kategori_id'), fn ($query) => $query->where('kategori_id', $request->integer('kategori_id')))
             ->when($request->filled('penulis_id'), fn ($query) => $query->where('penulis_id', $request->integer('penulis_id')))
             ->when($request->filled('penerbit_id'), fn ($query) => $query->where('penerbit_id', $request->integer('penerbit_id')))
+            ->when($request->filled('tag_id'), fn ($query) => $query->whereHas('tags', fn ($q) => $q->where('tag_id', $request->integer('tag_id'))))
             ->when($request->filled('urutkan'), fn ($query) => $query->orderBy($request->string('urutkan'), $request->string('arah', 'asc')))
             ->orderByDesc('id')
             ->paginate($this->perPage($request));

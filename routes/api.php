@@ -4,22 +4,32 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BukuController;
 use App\Http\Controllers\Api\ConfigController;
 use App\Http\Controllers\Api\KategoriController;
+use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\PeminjamanController;
 use App\Http\Controllers\Api\PenerbitController;
 use App\Http\Controllers\Api\PengembalianController;
 use App\Http\Controllers\Api\PengumumanController;
 use App\Http\Controllers\Api\PenulisController;
+use App\Http\Controllers\Api\RegisterController;
 use App\Http\Controllers\Api\UlasanController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
+    // Registration endpoints
+    Route::post('register', [RegisterController::class, 'register']);
+    Route::post('register/verify', [RegisterController::class, 'verify']);
+    Route::post('register/resend', [RegisterController::class, 'resend']);
+
+    // Password reset endpoints
+    Route::post('forgot-password', [PasswordResetController::class, 'requestReset']);
+    Route::post('reset-password', [PasswordResetController::class, 'reset']);
+
+    // Auth endpoints
     Route::post('login', [AuthController::class, 'login']);
-    Route::post('login/reset-pin', [AuthController::class, 'resetPin']);
-    Route::get('pin-reset-status', [AuthController::class, 'pinResetStatus']);
     Route::get('profile', [AuthController::class, 'profile']);
     Route::put('profile', [AuthController::class, 'update']);
     Route::get('profile/edits', [AuthController::class, 'edits']);
-    Route::put('profile/pin', [AuthController::class, 'changePin']);
+    Route::put('profile/password', [AuthController::class, 'changePassword']);
     Route::get('config', [ConfigController::class, 'index']);
     // Modul Master Buku (CRUD lengkap)
     Route::apiResource('buku', BukuController::class);

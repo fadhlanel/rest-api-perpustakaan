@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Anggota;
 use App\Models\Peminjaman;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Hash;
 
 class AnggotaController extends Controller
 {
@@ -19,8 +19,13 @@ class AnggotaController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('nama', 'like', '%'.$search.'%')
                     ->orWhere('nis', 'like', '%'.$search.'%')
-                    ->orWhere('kelas', 'like', '%'.$search.'%');
+                    ->orWhere('kelas', 'like', '%'.$search.'%')
+                    ->orWhere('temp_nis', 'like', '%'.$search.'%');
             });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->string('status')->toString());
         }
 
         $anggota = $query->latest()->paginate(10)->onEachSide(0)->withQueryString();
@@ -35,8 +40,16 @@ class AnggotaController extends Controller
 
     public function store(Request $request)
     {
-        $data = $request->validate(['nis' => 'required|string|max:20|unique:anggota,nis', 'nama' => 'required|string|max:255', 'kelas' => 'nullable|string|max:50', 'email' => 'nullable|email', 'telepon' => 'nullable|string|max:30', 'pin' => 'required|string|min:4|max:6']);
-        $data['pin'] = Crypt::encryptString($data['pin']);
+        $data = $request->validate([
+            'nis' => 'required|string|max:20|unique:anggota,nis',
+            'nama' => 'required|string|max:255',
+            'kelas' => 'nullable|string|max:50',
+            'email' => 'nullable|email|unique:anggota,email',
+            'telepon' => 'nullable|string|max:30',
+            'password' => 'required|string|min:8|max:25',
+        ]);
+        $data['password'] = Hash::make($data['password']);
+        $data['status'] = 'active';
         Anggota::create($data);
 
         return redirect()->route('admin.anggota.index')->with('success', 'Anggota berhasil ditambah.');
@@ -44,11 +57,18 @@ class AnggotaController extends Controller
 
     public function update(Request $request, Anggota $anggota)
     {
-        $data = $request->validate(['nis' => 'required|string|max:20|unique:anggota,nis,'.$anggota->id, 'nama' => 'required|string|max:255', 'kelas' => 'nullable|string|max:50', 'email' => 'nullable|email', 'telepon' => 'nullable|string|max:30', 'pin' => 'nullable|string|min:4|max:6']);
-        if (! empty($data['pin'])) {
-            $data['pin'] = Crypt::encryptString($data['pin']);
+        $data = $request->validate([
+            'nis' => 'required|string|max:20|unique:anggota,nis,'.$anggota->id,
+            'nama' => 'required|string|max:255',
+            'kelas' => 'nullable|string|max:50',
+            'email' => 'nullable|email|unique:anggota,email,'.$anggota->id,
+            'telepon' => 'nullable|string|max:30',
+            'password' => 'nullable|string|min:8|max:25',
+        ]);
+        if (! empty($data['password'])) {
+            $data['password'] = Hash::make($data['password']);
         } else {
-            unset($data['pin']);
+            unset($data['password']);
         }
         $anggota->update($data);
 
@@ -64,33 +84,45 @@ class AnggotaController extends Controller
         return back()->with('success', 'Anggota berhasil dihapus.');
     }
 
-    public function showPin(Anggota $anggota)
+    /**
+     * Setujui pendaftaran NIS baru: pindahkan temp_nis ke nis dan aktifkan akun.
+     */
+    public function approve(Anggota $anggota)
     {
-        $pin = null;
-        if ($anggota->pin) {
-            try {
-                $pin = Crypt::decryptString($anggota->pin);
-            } catch (\Exception $e) {
-                // PIN lama masih bcrypt hash, tidak bisa decrypt
-                $pin = '[Hash lama - reset PIN untuk melihat]';
-            }
+        if ($anggota->status !== 'pending_approval') {
+            return back()->with('error', 'Pendaftaran ini tidak menunggu persetujuan.');
         }
 
-        return response()->json([
-            'nis' => $anggota->nis,
-            'nama' => $anggota->nama,
-            'pin' => $pin,
-        ]);
+        $newNis = $anggota->temp_nis ?? $anggota->nis;
+
+        if (Anggota::where('nis', $newNis)->where('id', '!=', $anggota->id)->exists()) {
+            return back()->with('error', "NIS {$newNis} sudah dipakai anggota lain.");
+        }
+
+        $anggota->forceFill([
+            'nis' => $newNis,
+            'temp_nis' => null,
+            'status' => 'active',
+        ])->save();
+
+        return back()->with('success', "Pendaftaran {$anggota->nama} disetujui.");
     }
 
-    public function resetPin(Request $request, Anggota $anggota)
+    /**
+     * Tolak pendaftaran: blokir akun agar tidak bisa login.
+     */
+    public function reject(Anggota $anggota)
     {
-        $anggota->update([
-            'pin' => null,
-            'pin_reset_at' => now(),
-        ]);
+        if ($anggota->status !== 'pending_approval') {
+            return back()->with('error', 'Pendaftaran ini tidak menunggu persetujuan.');
+        }
 
-        return back()->with('success', 'PIN berhasil direset. Siswa harus membuat PIN baru saat login di aplikasi Android.');
+        $anggota->forceFill([
+            'status' => 'blocked',
+            'api_token_hash' => null,
+        ])->save();
+
+        return back()->with('success', "Pendaftaran {$anggota->nama} ditolak.");
     }
 
     public function show(Anggota $anggota)

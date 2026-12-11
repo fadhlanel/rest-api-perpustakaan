@@ -28,12 +28,16 @@ class BukuController extends Controller
 
     public function index(Request $request)
     {
-        $query = Buku::with(['kategori', 'penulis', 'penerbit']);
+        $query = Buku::with(['kategori', 'penulis', 'penerbit', 'tags']);
 
         foreach (['kategori_id', 'penulis_id', 'penerbit_id'] as $field) {
             if ($request->filled($field)) {
                 $query->where($field, $request->integer($field));
             }
+        }
+
+        if ($request->filled('tag_id')) {
+            $query->whereHas('tags', fn ($q) => $q->where('tag_id', $request->integer('tag_id')));
         }
 
         if ($request->filled('search')) {
@@ -58,8 +62,9 @@ class BukuController extends Controller
         $kategori = Kategori::orderBy('nama')->get(['id', 'nama']);
         $penulis = Penulis::orderBy('nama')->get(['id', 'nama']);
         $penerbit = Penerbit::orderBy('nama')->get(['id', 'nama']);
+        $tags = Tag::orderBy('nama')->get(['id', 'nama']);
 
-        return view('admin.buku.index', compact('buku', 'kategori', 'penulis', 'penerbit'));
+        return view('admin.buku.index', compact('buku', 'kategori', 'penulis', 'penerbit', 'tags'));
     }
 
     public function create()

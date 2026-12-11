@@ -130,57 +130,57 @@
         })();
     </script>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen">
+<body class="bg-slate-100 text-slate-900 min-h-screen antialiased">
     <div class="flex flex-nowrap min-h-screen">
         <!-- Unified Responsive Sidebar (Desktop docked, Mobile slide-in drawer) -->
-        <aside id="adminSidebar" class="mobile-closed bg-white border-r border-slate-200 flex flex-col min-h-screen" aria-label="Navigasi Utama">
-            <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between">
+        <aside id="adminSidebar" class="mobile-closed bg-[#092b72] flex flex-col min-h-screen" aria-label="Navigasi Utama">
+            <div class="p-6 border-b border-white/10 flex items-center justify-between">
                 <div>
-                    <h1 class="text-xl font-bold text-slate-800">{{ $namaPerpustakaan }}</h1>
-                    <p class="text-xs text-slate-500 uppercase tracking-wider mt-0.5">{{ $namaSekolah }}</p>
-                    <div class="mt-3 px-2.5 py-1 bg-blue-50 text-blue-600 text-[10px] font-bold rounded inline-block">UNIT PERPUSTAKAAN INDUK</div>
+                    <h1 class="text-lg font-bold text-white tracking-tight">{{ $namaPerpustakaan }}</h1>
+                    <p class="text-[11px] text-blue-200 font-medium uppercase tracking-wide mt-0.5">{{ $namaSekolah }}</p>
+                    <div class="mt-3 px-2 py-0.5 bg-white/10 text-blue-100 text-[9px] font-bold uppercase tracking-wider rounded">Unit Perpustakaan Induk</div>
                 </div>
-                <button type="button" id="mobileSidebarCloseBtn" onclick="closeMobileSidebar()" class="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition" aria-label="Tutup menu">
+                <button type="button" id="mobileSidebarCloseBtn" onclick="closeMobileSidebar()" class="p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-lg transition" aria-label="Tutup menu">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
 
             @include('admin.layouts.partials.sidebar-nav')
 
-            <div class="p-4 border-t border-slate-100">
+            <div class="p-4 border-t border-white/10 mt-auto">
                 <form action="{{ route('admin.logout') }}" method="POST">
                     @csrf
-                    <button type="submit" class="w-full text-left px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 rounded-md transition flex items-center gap-2">
+                    <button type="submit" class="w-full text-left px-3 py-2.5 text-sm font-medium text-white/70 hover:text-white hover:bg-white/10 rounded-lg transition flex items-center gap-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                        Logout
+                        Keluar
                     </button>
                 </form>
             </div>
         </aside>
 
         <!-- Mobile Backdrop Overlay (Only visible on mobile when drawer is opened) -->
-        <div id="mobileSidebarBackdrop" onclick="closeMobileSidebar()" class="backdrop-closed fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs" aria-hidden="true"></div>
+        <div id="mobileSidebarBackdrop" onclick="closeMobileSidebar()" class="backdrop-closed fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm" aria-hidden="true"></div>
 
         <!-- Main Content Area -->
         <main class="flex-1 min-w-0 flex flex-col overflow-y-auto">
-            <header class="min-h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 py-3 md:px-8 sticky top-0 z-20">
+            <header class="min-h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 py-3 md:px-6 sticky top-0 z-20 shadow-sm">
                 <div class="flex items-center gap-3">
-                    <button type="button" id="mobileMenuBtn" onclick="openMobileSidebar()" class="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-cyan-500" aria-label="Buka menu navigasi">
+                    <button type="button" id="mobileMenuBtn" onclick="openMobileSidebar()" class="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Buka menu navigasi">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                     </button>
-                    <span class="font-bold text-slate-800 text-base md:hidden">{{ $namaPerpustakaan }}</span>
+                    <span class="font-bold text-slate-800 text-sm md:hidden">{{ $namaPerpustakaan }}</span>
                 </div>
 
-                <div class="flex items-center gap-4">
+                <div class="flex items-center gap-3">
                     <div class="relative" id="notificationWrapper">
-                        <button type="button" id="notificationBtn" onclick="toggleNotifications()" aria-expanded="false" aria-controls="notificationPanel" aria-label="Notifikasi data master" class="relative p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                        <button type="button" id="notificationBtn" onclick="toggleNotifications()" aria-expanded="false" aria-controls="notificationPanel" aria-label="Notifikasi data master" class="relative p-2 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
                             @if ($masterDataIssueTotal > 0)
-                                <span class="absolute -top-1.5 -right-1.5 inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-red-600 text-white text-[10px] font-bold leading-none" aria-label="{{ $masterDataIssueTotal }} buku perlu diperbaiki">{{ $masterDataIssueTotal }}</span>
+                                <span class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold" aria-label="{{ $masterDataIssueTotal }} buku perlu diperbaiki">{{ $masterDataIssueTotal }}</span>
                             @endif
                         </button>
-                        <div id="notificationPanel" class="hidden absolute right-0 mt-2 w-80 max-w-[85vw] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg z-30">
-                            <div class="border-b border-slate-100 px-4 py-3">
+                        <div id="notificationPanel" class="hidden absolute right-0 mt-2 w-80 max-w-[85vw] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl z-30">
+                            <div class="border-b border-slate-100 px-4 py-3 bg-slate-50">
                                 <p class="text-sm font-semibold text-slate-800">Notifikasi</p>
                                 <p class="text-xs text-slate-500">Data master yang perlu diperbaiki.</p>
                             </div>
@@ -202,13 +202,13 @@
                     </div>
                     <a href="{{ route('admin.profil.edit') }}" class="flex items-center gap-3 group text-right">
                         <div class="hidden sm:block">
-                            <p class="text-sm font-semibold text-slate-800 group-hover:text-cyan-700 transition">{{ Auth::user()->name }}</p>
-                            <p class="text-[10px] text-slate-500">Administrator</p>
+                            <p class="text-sm font-semibold text-slate-800 group-hover:text-blue-700 transition">{{ Auth::user()->name }}</p>
+                            <p class="text-[10px] text-slate-400 font-medium">Administrator</p>
                         </div>
                         @if(Auth::user()->foto)
-                            <img src="{{ asset('storage/' . Auth::user()->foto) }}" alt="{{ Auth::user()->name }}" class="w-8 h-8 rounded-full object-cover shadow-xs border border-slate-200">
+                            <img src="{{ asset('storage/' . Auth::user()->foto) }}" alt="{{ Auth::user()->name }}" class="w-9 h-9 rounded-full object-cover shadow-sm border border-slate-200">
                         @else
-                            <div class="w-8 h-8 bg-cyan-700 text-white rounded-full flex items-center justify-center font-bold text-xs uppercase shadow-xs">
+                            <div class="w-9 h-9 bg-[#092b72] text-white rounded-full flex items-center justify-center font-bold text-xs uppercase shadow-sm">
                                 {{ substr(Auth::user()->name, 0, 1) }}
                             </div>
                         @endif
@@ -218,28 +218,33 @@
 
             <div class="p-4 sm:p-6 lg:p-8 flex-1">
                 @if(session('success'))
-                    <div class="mb-4 p-4 bg-green-50 text-green-700 rounded-lg text-sm border border-green-100" role="alert">
+                    <div class="mb-5 p-4 bg-emerald-50 text-emerald-800 rounded-xl text-sm border border-emerald-200 flex items-center gap-3" role="alert">
+                        <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         {{ session('success') }}
                     </div>
                 @endif
 
                 @if(session('error'))
-                    <div class="mb-4 p-4 bg-red-50 text-red-700 rounded-lg text-sm border border-red-100" role="alert">
+                    <div class="mb-5 p-4 bg-red-50 text-red-800 rounded-xl text-sm border border-red-200 flex items-center gap-3" role="alert">
+                        <svg class="w-5 h-5 text-red-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         {{ session('error') }}
                     </div>
                 @endif
 
                 <div id="masterDataIssues" data-auto-dismiss="15000">
                     @foreach ($masterDataIssues as $issue)
-                        <div class="master-issue-banner mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">
+                        <div class="master-issue-banner mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">
                             <div class="flex flex-wrap items-center justify-between gap-3">
-                                <p class="font-medium">{{ $issue['message'] }}</p>
+                                <div class="flex items-center gap-3">
+                                    <svg class="w-5 h-5 text-red-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                    <p class="font-medium">{{ $issue['message'] }}</p>
+                                </div>
                                 <div class="flex items-center gap-3">
                                     <a href="{{ $issue['url'] }}" class="inline-flex items-center gap-1 font-semibold text-red-900 underline hover:no-underline whitespace-nowrap">
                                         Perbaiki sekarang
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                                     </a>
-                                    <button type="button" data-dismiss-banner class="rounded-md p-1 text-red-600 transition hover:bg-red-100 hover:text-red-900 focus:outline-none focus:ring-2 focus:ring-red-500" aria-label="Tutup peringatan">
+                                    <button type="button" data-dismiss-banner class="rounded-lg p-1.5 text-red-600 transition hover:bg-red-100 hover:text-red-900 focus:outline-none focus:ring-2 focus:ring-red-500" aria-label="Tutup peringatan">
                                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                                     </button>
                                 </div>
@@ -254,13 +259,18 @@
     </div>
 
     <!-- Confirm Dialog -->
-    <dialog id="confirmDialog" class="fixed inset-0 m-auto max-w-[min(90vw,400px)] rounded-xl p-0 shadow-xl backdrop:bg-slate-900/40">
-        <div class="w-[min(90vw,400px)] bg-white p-6">
-            <h2 class="text-lg font-bold text-slate-900">Konfirmasi tindakan</h2>
-            <p id="confirmMessage" class="mt-2 text-sm text-slate-600"></p>
-            <div class="mt-6 flex justify-end gap-3">
-                <button type="button" onclick="document.getElementById('confirmDialog').close()" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Tidak</button>
-                <button type="button" id="confirmYes" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">Ya, lanjutkan</button>
+    <dialog id="confirmDialog" class="fixed inset-0 m-auto max-w-[min(90vw,420px)] rounded-2xl p-0 shadow-2xl backdrop:bg-slate-900/50 border-0">
+        <div class="w-[min(90vw,420px)] bg-white p-6">
+            <div class="flex items-center gap-3 mb-2">
+                <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <h2 class="text-lg font-bold text-slate-900">Konfirmasi tindakan</h2>
+            </div>
+            <p id="confirmMessage" class="mt-2 text-sm text-slate-600 pl-[52px]"></p>
+            <div class="mt-6 flex justify-end gap-3 pl-[52px]">
+                <button type="button" onclick="document.getElementById('confirmDialog').close()" class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">Batal</button>
+                <button type="button" id="confirmYes" class="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700 transition">Ya, lanjutkan</button>
             </div>
         </div>
     </dialog>

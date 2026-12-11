@@ -12,9 +12,41 @@ class Anggota extends Model
 
     protected $table = 'anggota';
 
-    protected $fillable = ['nis', 'nama', 'kelas', 'email', 'telepon', 'pin', 'pin_reset_at', 'api_token_hash'];
+    protected $fillable = [
+        'nis',
+        'nama',
+        'kelas',
+        'email',
+        'telepon',
+        'password',
+        'temp_nis',
+        'email_verified_at',
+        'status',
+        'registered_at',
+        'api_token_hash',
+    ];
 
-    protected $hidden = ['pin', 'api_token_hash'];
+    protected $hidden = ['password', 'api_token_hash'];
+
+    protected $casts = [
+        'email_verified_at' => 'datetime',
+        'registered_at' => 'datetime',
+    ];
+
+    public function isActive(): bool
+    {
+        return $this->status === 'active';
+    }
+
+    public function isPendingApproval(): bool
+    {
+        return $this->status === 'pending_approval';
+    }
+
+    public function canBorrow(): bool
+    {
+        return $this->isActive();
+    }
 
     /**
      * Peminjaman oleh anggota ini.

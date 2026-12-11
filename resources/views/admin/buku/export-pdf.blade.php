@@ -90,7 +90,7 @@
 {{-- ── Toolbar (hanya tampil di layar) ── --}}
 <div class="no-print mb-6 flex flex-wrap items-center gap-3">
     <a href="{{ route('admin.buku.index') }}"
-       class="flex items-center gap-1 px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg shadow-sm hover:bg-slate-50 transition">
+       class="flex items-center gap-1 px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl shadow-sm hover:bg-slate-50 transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
         </svg>
@@ -100,14 +100,14 @@
     {{-- Filter kategori --}}
     <form method="GET" action="{{ route('admin.buku.export-pdf') }}" class="flex items-center gap-2">
         <label class="text-sm text-slate-600 font-medium">Filter:</label>
-        <select name="kategori_id" class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:ring-cyan-500 focus:border-cyan-500">
+        <select name="kategori_id" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
             <option value="">Semua Kategori</option>
             @foreach($kategori as $k)
                 <option value="{{ $k->id }}" @selected(request('kategori_id') == $k->id)>{{ $k->nama }}</option>
             @endforeach
         </select>
         <button type="submit"
-                class="px-4 py-2 bg-slate-700 text-white text-sm font-semibold rounded-lg hover:bg-slate-800 transition">
+                class="px-4 py-2 bg-slate-700 text-white text-sm font-semibold rounded-xl hover:bg-slate-800 transition">
             Terapkan
         </button>
     </form>
@@ -119,7 +119,7 @@
 
     {{-- Tombol cetak --}}
     <button onclick="window.print()"
-            class="flex items-center gap-2 px-5 py-2 bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-sm hover:bg-blue-800 transition">
+            class="flex items-center gap-2 px-5 py-2 bg-[#092b72] text-white text-sm font-semibold rounded-xl shadow-sm hover:bg-[#061e50] transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                   d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
@@ -130,6 +130,13 @@
 
 {{-- ── Judul halaman (layar) ── --}}
 <div class="no-print mb-5">
+    <div class="flex items-center gap-2 text-xs text-slate-500 mb-1">
+        <a href="{{ route('admin.dashboard') }}" class="hover:text-blue-700 font-medium">Dashboard</a>
+        <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+        <a href="{{ route('admin.buku.index') }}" class="hover:text-blue-700 font-medium">Katalog Buku</a>
+        <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+        <span class="text-slate-800 font-medium">Cetak Label</span>
+    </div>
     <h1 class="text-2xl font-bold text-slate-800">Label Buku Perpustakaan</h1>
     <p class="text-sm text-slate-500 mt-1">Gunakan browser "Print → Save as PDF" untuk menyimpan sebagai PDF. Layout A4 2 kolom siap cetak.</p>
 </div>
@@ -140,18 +147,15 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                   d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
         </svg>
-        <p class="font-semibold">Tidak ada buku ditemukan.</p>
+        <p class="font-semibold text-slate-500">Tidak ada buku ditemukan.</p>
     </div>
 @else
     {{-- ── Grid Label ── --}}
     <div id="label-grid">
         @foreach($buku as $item)
         @php
-            // Dewey call number: ambil 3 digit pertama dari isbn atau gunakan auto-increment index
-            // Kalau ada nomor Dewey custom, gunakan itu; fallback ke kode kategori
             $dewey = str_pad($loop->iteration * 10, 3, '0', STR_PAD_LEFT);
             if ($item->isbn && strlen($item->isbn) >= 3) {
-                // Ambil 3 digit terakhir ISBN sebagai pseudo call-number
                 $dewey = substr(preg_replace('/[^0-9]/', '', $item->isbn), -3, 3);
                 if (strlen($dewey) < 3) $dewey = str_pad($dewey, 3, '0', STR_PAD_LEFT);
             }
