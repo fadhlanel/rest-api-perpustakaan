@@ -65,6 +65,7 @@
                         <th class="py-3.5 px-5">Nama Lengkap</th>
                         <th class="py-3.5 px-5">Kelas</th>
                         <th class="py-3.5 px-5">Email</th>
+                        <th class="py-3.5 px-5">Usia Akun</th>
                         <th class="py-3.5 px-5">Status</th>
                         <th class="py-3.5 px-5 text-right">Aksi</th>
                     </tr>
@@ -82,6 +83,13 @@
                             <td class="py-3.5 px-5 text-xs text-slate-500">
                                 @if($item->email)
                                     <span class="inline-block max-w-[220px] truncate align-bottom" title="{{ $item->email }}">{{ $item->email }}</span>
+                                @else
+                                    <span class="text-slate-400">-</span>
+                                @endif
+                            </td>
+                            <td class="py-3.5 px-5 text-xs text-slate-500">
+                                @if($item->email_verified_at)
+                                    {{ $item->email_verified_at->diffForHumans(null, true) }}
                                 @else
                                     <span class="text-slate-400">-</span>
                                 @endif

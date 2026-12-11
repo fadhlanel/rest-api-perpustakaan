@@ -21,6 +21,11 @@
             Kelas: <span class="font-medium text-slate-700">{{ $anggota->kelas ?? '-' }}</span>
             <span class="mx-1 text-slate-300">•</span>
             Email: <span class="text-slate-700">{{ $anggota->email ?: '-' }}</span>
+            <span class="mx-1 text-slate-300">•</span>
+            Aktif sejak: <span class="text-slate-700">{{ $anggota->email_verified_at?->format('d/m/Y') ?? '-' }}</span>
+            @if($anggota->email_verified_at)
+                <span class="text-slate-500">({{ $anggota->email_verified_at->diffForHumans(null, true) }})</span>
+            @endif
             @if($anggota->telepon)
                 <span class="mx-1 text-slate-300">•</span>
                 Telp: <span class="text-slate-700">{{ $anggota->telepon }}</span>
