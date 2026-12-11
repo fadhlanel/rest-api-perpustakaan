@@ -213,6 +213,7 @@ class AdminAnggotaManagementTest extends TestCase
 
         $this->assertSame('active', $claimed->status);
         $this->assertSame('siswa6001@gmail.com', $claimed->email);
+        $this->assertSame('Nama Dari Admin', $claimed->nama);
         $this->assertNotNull($claimed->email_verified_at);
         $this->assertSame('XII RPL 1', $claimed->kelas);
     }

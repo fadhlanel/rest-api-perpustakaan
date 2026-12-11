@@ -81,9 +81,9 @@ class RegisterController extends Controller
 
         if ($isClaimablePlaceholder) {
             // Akun yang dibuat admin lewat bulk add: klaim baris yang sama agar
-            // NIS, nama, dan kelas dari admin dipertahankan.
+            // NIS, nama, dan kelas dari admin dipertahankan. Hanya email dan
+            // password yang diisi oleh siswa saat mendaftar.
             $existingByNis->forceFill([
-                'nama' => $data['nama'],
                 'email' => $data['email'],
                 'password' => Hash::make($data['password']),
                 'status' => 'pending',
