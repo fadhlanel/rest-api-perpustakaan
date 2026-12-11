@@ -38,6 +38,7 @@ class DashboardController extends Controller
                 'dipinjam' => Peminjaman::where('status', Peminjaman::STATUS_DIPINJAM)->count(),
                 'pending_registrations' => Anggota::where('status', 'pending_approval')->count(),
                 'database_ok' => true,
+                'status_layanan' => Pengaturan::get('status_layanan', 'aktif'),
             ];
 
             $query = Buku::with(['kategori', 'penulis', 'penerbit']);
