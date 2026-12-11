@@ -21,14 +21,15 @@ class RatingTest extends TestCase
         $this->seed();
     }
 
-    private function login(string $nis, string $pin = '1234'): string
+    private function login(string $nis, string $password = 'password123'): string
     {
         Anggota::firstOrCreate(['nis' => $nis], [
             'nama' => 'Siswa '.$nis,
             'kelas' => 'X',
-            'pin' => Hash::make($pin),
+            'status' => 'active',
+            'password' => Hash::make($password),
         ]);
-        $resp = $this->postJson('/api/v1/login', ['nis' => $nis, 'pin' => $pin])->assertOk();
+        $resp = $this->postJson('/api/v1/login', ['nis' => $nis, 'password' => $password])->assertOk();
 
         return $resp->json('data.token');
     }
@@ -167,7 +168,7 @@ class RatingTest extends TestCase
 
         // Add two ratings on same book via two different returned loans
         // Create second returned loan manually
-        $anggota2 = Anggota::create(['nis' => '20240199', 'nama' => 'Siswa 2', 'kelas' => 'X', 'pin' => Hash::make('1234')]);
+        $anggota2 = Anggota::create(['nis' => '20240199', 'nama' => 'Siswa 2', 'kelas' => 'X', 'status' => 'active', 'password' => Hash::make('password123')]);
         $token2 = $this->login('20240199');
         $buku = Buku::where('judul', 'Bumi Manusia')->firstOrFail();
         $buku->decrement('stok_tersedia');
@@ -226,7 +227,7 @@ class RatingTest extends TestCase
 
     public function test_ulasan_anggota_id_backfilled_from_nis(): void
     {
-        $anggota = Anggota::create(['nis' => '220101', 'nama' => 'Siswa Test', 'kelas' => 'X', 'pin' => Hash::make('1234')]);
+        $anggota = Anggota::create(['nis' => '220101', 'nama' => 'Siswa Test', 'kelas' => 'X', 'status' => 'active', 'password' => Hash::make('password123')]);
         $peminjaman = Peminjaman::create([
             'anggota_id' => $anggota->id,
             'nama_peminjam' => $anggota->nama,
@@ -249,7 +250,7 @@ class RatingTest extends TestCase
 
     public function test_ulasan_falls_back_to_nis_when_anggota_id_null(): void
     {
-        $anggota = Anggota::create(['nis' => '220102', 'nama' => 'Siswa Test 2', 'kelas' => 'X', 'pin' => Hash::make('1234')]);
+        $anggota = Anggota::create(['nis' => '220102', 'nama' => 'Siswa Test 2', 'kelas' => 'X', 'status' => 'active', 'password' => Hash::make('password123')]);
         $peminjaman = Peminjaman::create([
             'anggota_id' => $anggota->id,
             'nama_peminjam' => $anggota->nama,

@@ -150,7 +150,7 @@ class MasterControllerTest extends TestCase
         $response->assertSee(route('admin.master.reassign', 'penulis'), false);
         $response->assertSee(route('admin.master.reassign', 'penerbit'), false);
         $response->assertSee('bg-red-600', false);
-        $response->assertDontSee('bg-amber-500', false);
+        $response->assertDontSee('border-amber-200 bg-amber-50', false);
     }
 
     public function test_warning_banner_persists_across_admin_pages(): void
@@ -170,7 +170,7 @@ class MasterControllerTest extends TestCase
             $response->assertSee('3 Buku data kategorinya kosong, perbaiki datanya segera!');
             $response->assertSee('Perbaiki sekarang');
             $response->assertSee(route('admin.master.reassign', 'kategori'), false);
-            $response->assertSee('class="master-issue-banner mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert"', false);
+            $response->assertSee('class="master-issue-banner mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert"', false);
             $response->assertSee('id="masterDataIssues" data-auto-dismiss="15000"', false);
             $response->assertSee('window.masterDataIssuesConfig', false);
             $response->assertSee('masterDataIssuesState:', false);

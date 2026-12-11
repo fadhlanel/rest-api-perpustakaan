@@ -107,10 +107,11 @@ class AdminModulesTest extends TestCase
             'nis' => '999',
             'nama' => 'Siswa Hapus',
             'kelas' => 'X',
-            'pin' => Hash::make('1234'),
+            'status' => 'active',
+            'password' => Hash::make('password123'),
         ]);
 
-        $token = $this->postJson('/api/v1/login', ['nis' => '999', 'pin' => '1234'])
+        $token = $this->postJson('/api/v1/login', ['nis' => '999', 'password' => 'password123'])
             ->assertOk()
             ->json('data.token');
 

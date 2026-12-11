@@ -21,10 +21,20 @@ class PasswordResetController extends Controller
             'nis' => ['required', 'string'],
         ]);
 
-        $anggota = Anggota::where('nis', $data['nis'])->first();
+        $anggota = Anggota::where('nis', $data['nis'])
+            ->orWhere('temp_nis', $data['nis'])
+            ->first();
 
-        if (! $anggota || ! $anggota->email) {
-            return $this->successResponse([], 'Jika NIS terdaftar dan memiliki email, link reset password telah dikirim.');
+        if (! $anggota) {
+            return $this->errorResponse('NIS tidak ditemukan.', 404);
+        }
+
+        if (! $anggota->email) {
+            return $this->errorResponse('Akun tidak memiliki email terdaftar.', 422);
+        }
+
+        if (! $anggota->email_verified_at) {
+            return $this->errorResponse('Email belum diverifikasi. Verifikasi email terlebih dahulu.', 422);
         }
 
         $email = $anggota->email;
@@ -73,7 +83,16 @@ class PasswordResetController extends Controller
             'token' => ['required', 'string'],
             'email' => ['required', 'email'],
             'password' => ['required', 'string', 'min:8', 'max:25'],
+            'password_confirmation' => ['required', 'string'],
+        ], [
+            'password.min' => 'Password minimal 8 karakter.',
+            'password.max' => 'Password maksimal 25 karakter.',
+            'password_confirmation.required' => 'Konfirmasi password wajib diisi.',
         ]);
+
+        if ($data['password_confirmation'] !== $data['password']) {
+            return $this->errorResponse('Konfirmasi password tidak cocok.', 422);
+        }
 
         // Find verification by token
         $verification = $this->otpService->verifyToken($data['token'], 'reset_password');

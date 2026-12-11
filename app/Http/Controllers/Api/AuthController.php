@@ -17,6 +17,9 @@ class AuthController extends Controller
         $data = $request->validate([
             'nis' => ['required', 'string', 'max:20'],
             'password' => ['required', 'string', 'min:8', 'max:25'],
+        ], [
+            'password.min' => 'Password minimal 8 karakter.',
+            'password.max' => 'Password maksimal 25 karakter.',
         ]);
 
         // Find by NIS or temp_nis for pending approval

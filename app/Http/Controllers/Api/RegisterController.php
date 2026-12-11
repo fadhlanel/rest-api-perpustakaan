@@ -28,13 +28,24 @@ class RegisterController extends Controller
             'nama' => ['required', 'string', 'min:3', 'max:255'],
             'nis' => ['required', 'string', 'min:4', 'max:20', 'regex:/^[a-zA-Z0-9]+$/'],
             'email' => ['required', 'email', 'max:255'],
-            'password' => ['required', 'string', 'min:8', 'max:25', 'confirmed'],
+            'password' => ['required', 'string', 'min:8', 'max:25'],
+            'password_confirmation' => ['required', 'string'],
+        ], [
+            'password.min' => 'Password minimal 8 karakter.',
+            'password.max' => 'Password maksimal 25 karakter.',
+            'password_confirmation.required' => 'Konfirmasi password wajib diisi.',
         ]);
 
         // Check email domain
         if (! $this->emailDomainService->isAllowed($data['email'])) {
             throw ValidationException::withMessages([
                 'email' => 'Domain email tidak diizinkan. Gunakan email dari provider yang valid.',
+            ]);
+        }
+
+        if ($data['password_confirmation'] !== $data['password']) {
+            throw ValidationException::withMessages([
+                'password' => 'Konfirmasi password tidak cocok.',
             ]);
         }
 
