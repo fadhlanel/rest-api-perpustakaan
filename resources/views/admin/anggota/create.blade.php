@@ -44,7 +44,12 @@
 
         <div>
             <label class="block text-xs font-bold text-slate-600 uppercase mb-1">PIN Login (min. 4 digit) <span class="text-red-500">*</span></label>
-            <input type="password" name="pin" required placeholder="Contoh: 123456" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:ring-cyan-500 focus:border-cyan-500">
+            <div class="relative">
+                <input type="password" id="pin" name="pin" required placeholder="Contoh: 123456" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 pr-10 text-sm focus:ring-cyan-500 focus:border-cyan-500">
+                <button type="button" data-target="pin" onclick="togglePasswordVisibility(this)" aria-label="Tampilkan PIN" class="absolute inset-y-0 right-0 flex items-center justify-center px-3 text-slate-400 hover:text-slate-600 focus:outline-none">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                </button>
+            </div>
             <p class="text-[11px] text-slate-400 mt-0.5">PIN digunakan siswa untuk masuk di aplikasi Android.</p>
             @error('pin')
                 <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
