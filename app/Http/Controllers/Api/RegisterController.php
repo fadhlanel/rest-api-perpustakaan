@@ -38,11 +38,16 @@ class RegisterController extends Controller
             return $this->errorResponse('Akun dengan NIS ini diblokir.', 422);
         }
 
+        $isVerified = filled($anggota->email_verified_at);
+
         return $this->successResponse([
             'nama' => $anggota->nama,
             'kelas' => $anggota->kelas,
-            'is_registered' => filled($anggota->email),
-            'is_verified' => filled($anggota->email_verified_at),
+            'email' => $anggota->email,
+            'is_verified' => $isVerified,
+            // "Terdaftar" berarti email sudah lolos verifikasi OTP. Email yang
+            // baru diisi tetapi belum diverifikasi masih boleh didaftarkan ulang.
+            'is_registered' => $isVerified,
         ], 'NIS terverifikasi.');
     }
 
@@ -73,8 +78,18 @@ class RegisterController extends Controller
             ]);
         }
 
-        // Check if email already exists
-        if (Anggota::where('email', $data['email'])->exists()) {
+        // Email yang sudah terverifikasi tidak boleh didaftarkan ulang. Email
+        // yang belum terverifikasi masih boleh diklaim pemiliknya untuk
+        // mengirim OTP baru (misalnya OTP sebelumnya gagal terkirim).
+        $existingByEmail = Anggota::where('email', $data['email'])->first();
+
+        if ($existingByEmail && filled($existingByEmail->email_verified_at)) {
+            throw ValidationException::withMessages([
+                'email' => 'Email sudah terdaftar.',
+            ]);
+        }
+
+        if ($existingByEmail && in_array($existingByEmail->status, ['active', 'blocked', 'pending_approval'], true)) {
             throw ValidationException::withMessages([
                 'email' => 'Email sudah terdaftar.',
             ]);
@@ -87,7 +102,9 @@ class RegisterController extends Controller
             && blank($existingByNis->email)
             && blank($existingByNis->password);
 
-        if ($existingByNis && ! $isClaimablePlaceholder) {
+        $isSameUnverifiedRow = $existingByEmail && $existingByNis && $existingByEmail->id === $existingByNis->id;
+
+        if ($existingByNis && ! $isClaimablePlaceholder && ! $isSameUnverifiedRow) {
             throw ValidationException::withMessages([
                 'nis' => 'NIS sudah terdaftar.',
             ]);
@@ -97,23 +114,39 @@ class RegisterController extends Controller
         $pendingByTempNis = Anggota::where('temp_nis', $data['nis'])
             ->whereIn('status', ['pending', 'pending_approval'])
             ->first();
-        if ($pendingByTempNis) {
+        if ($pendingByTempNis && $pendingByTempNis->id !== $existingByEmail?->id) {
             throw ValidationException::withMessages([
                 'nis' => 'NIS sedang dalam proses persetujuan.',
             ]);
         }
 
-        if ($isClaimablePlaceholder) {
-            // Akun yang dibuat admin lewat bulk add: klaim baris yang sama agar
-            // NIS, nama, dan kelas dari admin dipertahankan. Hanya email dan
-            // password yang diisi oleh siswa saat mendaftar.
-            $existingByNis->forceFill([
+        $reclaimRow = $existingByEmail ?? ($isClaimablePlaceholder ? $existingByNis : null);
+
+        if ($reclaimRow) {
+            if ($existingByEmail) {
+                $resendCheck = $this->otpService->canResend($data['email'], 'registration');
+                if (! $resendCheck['can_resend']) {
+                    return $this->errorResponse(
+                        $resendCheck['reason'],
+                        429,
+                        ['wait_seconds' => $resendCheck['wait_seconds'] ?? null]
+                    );
+                }
+            }
+
+            // Akun belum terverifikasi: klaim baris yang sama agar NIS tidak
+            // ganda. Akun hasil bulk add mempertahankan nama/kelas admin;
+            // pendaftar ulang memperbarui nama dan NIS sesuai isian.
+            $reclaimRow->forceFill([
+                'nis' => $isClaimablePlaceholder ? $reclaimRow->nis : $data['nis'],
+                'nama' => $isClaimablePlaceholder ? $reclaimRow->nama : $data['nama'],
                 'email' => $data['email'],
                 'password' => Hash::make($data['password']),
+                'email_verified_at' => null,
                 'status' => 'pending',
             ])->save();
 
-            $anggota = $existingByNis;
+            $anggota = $reclaimRow;
         } else {
             // Create anggota with pending status
             $anggota = Anggota::create([
@@ -168,26 +201,35 @@ class RegisterController extends Controller
     public function verify(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'registration_token' => ['required', 'string'],
             'otp' => ['required', 'string', 'size:6', 'regex:/^\d{6}$/'],
+            'registration_token' => ['nullable', 'string', 'required_without:email'],
+            'email' => ['nullable', 'email', 'required_without:registration_token'],
         ]);
 
-        // Decrypt token
-        try {
-            $tokenData = json_decode(Crypt::decryptString($data['registration_token']), true);
-        } catch (\Throwable) {
-            return $this->errorResponse('Token registrasi tidak valid.', 400);
+        if (! empty($data['registration_token'])) {
+            try {
+                $tokenData = json_decode(Crypt::decryptString($data['registration_token']), true);
+            } catch (\Throwable) {
+                return $this->errorResponse('Token registrasi tidak valid.', 400);
+            }
+
+            $anggota = Anggota::find($tokenData['anggota_id'] ?? null);
+            $email = $tokenData['email'] ?? null;
+        } else {
+            // Aplikasi mobile hanya menyimpan email setelah pendaftaran.
+            $email = $data['email'];
+            $anggota = Anggota::where('email', $email)
+                ->whereNull('email_verified_at')
+                ->first();
         }
 
-        $anggota = Anggota::find($tokenData['anggota_id'] ?? null);
-
-        if (! $anggota) {
+        if (! $anggota || ! $email) {
             return $this->errorResponse('Akun tidak ditemukan.', 404);
         }
 
         // Verify OTP
         $verification = $this->otpService->verifyOtp(
-            email: $tokenData['email'],
+            email: $email,
             purpose: 'registration',
             inputOtp: $data['otp']
         );
@@ -239,24 +281,32 @@ class RegisterController extends Controller
     public function resend(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'registration_token' => ['required', 'string'],
+            'registration_token' => ['nullable', 'string', 'required_without:email'],
+            'email' => ['nullable', 'email', 'required_without:registration_token'],
         ]);
 
-        // Decrypt token
-        try {
-            $tokenData = json_decode(Crypt::decryptString($data['registration_token']), true);
-        } catch (\Throwable) {
-            return $this->errorResponse('Token registrasi tidak valid.', 400);
+        if (! empty($data['registration_token'])) {
+            try {
+                $tokenData = json_decode(Crypt::decryptString($data['registration_token']), true);
+            } catch (\Throwable) {
+                return $this->errorResponse('Token registrasi tidak valid.', 400);
+            }
+
+            $anggota = Anggota::find($tokenData['anggota_id'] ?? null);
+            $email = $tokenData['email'] ?? null;
+        } else {
+            $email = $data['email'];
+            $anggota = Anggota::where('email', $email)
+                ->whereNull('email_verified_at')
+                ->first();
         }
 
-        $anggota = Anggota::find($tokenData['anggota_id'] ?? null);
-
-        if (! $anggota) {
+        if (! $anggota || ! $email) {
             return $this->errorResponse('Akun tidak ditemukan.', 404);
         }
 
         // Check resend limits
-        $resendCheck = $this->otpService->canResend($tokenData['email'], 'registration');
+        $resendCheck = $this->otpService->canResend($email, 'registration');
         if (! $resendCheck['can_resend']) {
             return $this->errorResponse(
                 $resendCheck['reason'],
@@ -268,7 +318,7 @@ class RegisterController extends Controller
         // Generate new OTP
         $otp = $this->otpService->generateOtp();
         $verification = $this->otpService->createVerification(
-            email: $tokenData['email'],
+            email: $email,
             purpose: 'registration',
             anggotaId: $anggota->id
         );
@@ -276,7 +326,7 @@ class RegisterController extends Controller
 
         // Send email
         try {
-            Mail::to($tokenData['email'])->send(new OtpVerificationMail(
+            Mail::to($email)->send(new OtpVerificationMail(
                 nama: $anggota->nama,
                 otp: $otp,
                 expiryMinutes: OtpService::OTP_EXPIRY_MINUTES
@@ -291,7 +341,7 @@ class RegisterController extends Controller
         }
 
         return $this->successResponse([
-            'email_masked' => $this->maskEmail($tokenData['email']),
+            'email_masked' => $this->maskEmail($email),
         ], 'Kode verifikasi baru telah dikirim.');
     }
 
