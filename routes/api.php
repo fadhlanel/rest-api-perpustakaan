@@ -18,6 +18,9 @@ Route::prefix('v1')->group(function () {
     // Registration endpoints
     Route::get('register/check-nis', [RegisterController::class, 'checkNis']);
     Route::post('register', [RegisterController::class, 'register']);
+    Route::post('register/start', [RegisterController::class, 'start']);
+    Route::post('register/verify-staged', [RegisterController::class, 'verifyStaged']);
+    Route::post('register/complete', [RegisterController::class, 'complete']);
     Route::post('register/verify', [RegisterController::class, 'verify']);
     Route::post('register/resend', [RegisterController::class, 'resend']);
 

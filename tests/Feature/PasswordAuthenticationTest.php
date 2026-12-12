@@ -41,6 +41,34 @@ class PasswordAuthenticationTest extends TestCase
         $this->postJson('/api/v1/register', $payload)->assertOk();
     }
 
+    public function test_staged_registration_stores_password_only_after_otp_verification(): void
+    {
+        Mail::fake();
+
+        $this->postJson('/api/v1/register/start', [
+            'nama' => 'Siswa Baru',
+            'nis' => '123456',
+            'email' => 'baru@gmail.com',
+        ])->assertOk();
+
+        $anggota = Anggota::where('email', 'baru@gmail.com')->firstOrFail();
+        $this->assertNull($anggota->password);
+        $otp = Mail::sent(OtpVerificationMail::class)->first()->otp;
+
+        $this->postJson('/api/v1/register/verify-staged', [
+            'email' => 'baru@gmail.com',
+            'otp' => $otp,
+        ])->assertOk();
+
+        $this->postJson('/api/v1/register/complete', [
+            'email' => 'baru@gmail.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertOk()->assertJsonStructure(['data' => ['token']]);
+
+        $this->assertTrue(Hash::check('password123', $anggota->fresh()->password));
+    }
+
     public function test_forgot_password_does_not_send_mail_without_registered_email(): void
     {
         Mail::fake();

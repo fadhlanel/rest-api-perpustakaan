@@ -51,6 +51,127 @@ class RegisterController extends Controller
         ], 'NIS terverifikasi.');
     }
 
+    public function start(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'nama' => ['required', 'string', 'min:3', 'max:255'],
+            'nis' => ['required', 'digits_between:4,20'],
+            'email' => ['required', 'email', 'max:255'],
+        ]);
+
+        if (! $this->emailDomainService->isAllowed($data['email'])) {
+            throw ValidationException::withMessages([
+                'email' => 'Domain email tidak diizinkan. Gunakan email dari provider yang valid.',
+            ]);
+        }
+
+        $existingByEmail = Anggota::where('email', $data['email'])->first();
+        if ($existingByEmail?->email_verified_at) {
+            throw ValidationException::withMessages(['email' => 'Email sudah terdaftar.']);
+        }
+
+        $existingByNis = Anggota::where('nis', $data['nis'])->first();
+        if ($existingByNis && $existingByNis->id !== $existingByEmail?->id && ! ($existingByNis->status === 'pending' && blank($existingByNis->email))) {
+            throw ValidationException::withMessages(['nis' => 'NIS sudah terdaftar.']);
+        }
+
+        $anggota = $existingByEmail ?? $existingByNis;
+        if ($anggota) {
+            $anggota->forceFill([
+                'nis' => $data['nis'],
+                'nama' => $data['nama'],
+                'email' => $data['email'],
+                'email_verified_at' => null,
+                'status' => 'pending',
+            ])->save();
+        } else {
+            $anggota = Anggota::create([
+                'nis' => $data['nis'],
+                'nama' => $data['nama'],
+                'email' => $data['email'],
+                'status' => 'pending',
+            ]);
+        }
+
+        return $this->sendRegistrationOtp($anggota, $data['email']);
+    }
+
+    public function verifyStaged(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email'],
+            'otp' => ['required', 'string', 'size:6', 'regex:/^\d{6}$/'],
+        ]);
+
+        $anggota = Anggota::where('email', $data['email'])->whereNull('email_verified_at')->first();
+        if (! $anggota || ! $this->otpService->verifyOtp(email: $data['email'], purpose: 'registration', inputOtp: $data['otp'])) {
+            return $this->errorResponse('Kode verifikasi salah atau sudah kedaluwarsa.', 400);
+        }
+
+        $anggota->update(['email_verified_at' => now()]);
+
+        return $this->successResponse(['email' => $anggota->email], 'Email berhasil diverifikasi.');
+    }
+
+    public function complete(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string', 'min:8', 'max:25'],
+            'password_confirmation' => ['required', 'same:password'],
+        ], ['password_confirmation.same' => 'Konfirmasi password tidak cocok.']);
+
+        $anggota = Anggota::where('email', $data['email'])->whereNotNull('email_verified_at')->first();
+        if (! $anggota) {
+            return $this->errorResponse('Verifikasi email diperlukan sebelum membuat akun.', 422);
+        }
+
+        $nisExists = Anggota::where('nis', $anggota->nis)->where('id', '!=', $anggota->id)->exists();
+        $status = $anggota->pre_registered || $nisExists ? 'active' : 'pending_approval';
+        $anggota->update([
+            'password' => Hash::make($data['password']),
+            'status' => $status,
+            'registered_at' => now(),
+            'temp_nis' => $status === 'pending_approval' ? $anggota->nis : $anggota->temp_nis,
+            'nis' => $status === 'pending_approval' ? null : $anggota->nis,
+        ]);
+
+        $token = Str::random(60);
+        $anggota->update(['api_token_hash' => hash('sha256', $token)]);
+
+        return $this->successResponse(['token' => $token, 'siswa' => $this->profileData($anggota), 'status' => $status]);
+    }
+
+    private function sendRegistrationOtp(Anggota $anggota, string $email): JsonResponse
+    {
+        $otp = $this->otpService->generateOtp();
+        $verification = $this->otpService->createVerification(
+            email: $email,
+            purpose: 'registration',
+            anggotaId: $anggota->id
+        );
+        $verification->update(['otp' => Hash::make($otp)]);
+
+        try {
+            Mail::to($email)->send(new OtpVerificationMail(
+                nama: $anggota->nama,
+                otp: $otp,
+                expiryMinutes: OtpService::OTP_EXPIRY_MINUTES
+            ));
+        } catch (\Throwable $e) {
+            report($e);
+
+            return $this->errorResponse(
+                'Kode OTP gagal dikirim. Periksa konfigurasi email server, lalu coba lagi.',
+                503
+            );
+        }
+
+        return $this->successResponse([
+            'email_masked' => $this->maskEmail($email),
+        ], 'Kode verifikasi telah dikirim ke email Anda.');
+    }
+
     public function register(Request $request): JsonResponse
     {
         $data = $request->validate([
