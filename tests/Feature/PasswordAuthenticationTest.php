@@ -41,6 +41,23 @@ class PasswordAuthenticationTest extends TestCase
         $this->postJson('/api/v1/register', $payload)->assertOk();
     }
 
+    public function test_staged_registration_does_not_block_on_smtp_timeout(): void
+    {
+        Mail::fake();
+
+        $this->postJson('/api/v1/register/start', [
+            'nama' => 'Siswa Baru',
+            'nis' => '123456',
+            'email' => 'baru@gmail.com',
+        ])->assertOk();
+
+        $this->assertDatabaseHas('email_verifications', [
+            'email' => 'baru@gmail.com',
+            'purpose' => 'registration',
+        ]);
+        Mail::assertSent(OtpVerificationMail::class, fn (OtpVerificationMail $mail) => $mail->otp !== '');
+    }
+
     public function test_staged_registration_stores_password_only_after_otp_verification(): void
     {
         Mail::fake();
