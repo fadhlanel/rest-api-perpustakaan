@@ -214,7 +214,7 @@
                             <p class="text-[10px] text-slate-400 font-medium">Administrator</p>
                         </div>
                         @if(Auth::user()->foto)
-                            <img src="{{ asset('storage/' . Auth::user()->foto) }}" alt="{{ Auth::user()->name }}" class="w-9 h-9 rounded-full object-cover shadow-sm border border-slate-200">
+                            <img src="{{ route('admin.profil.foto') }}" alt="{{ Auth::user()->name }}" class="w-9 h-9 rounded-full object-cover shadow-sm border border-slate-200">
                         @else
                             <div class="w-9 h-9 bg-[#092b72] text-white rounded-full flex items-center justify-center font-bold text-xs uppercase shadow-sm">
                                 {{ substr(Auth::user()->name, 0, 1) }}

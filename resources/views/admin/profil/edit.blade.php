@@ -20,7 +20,7 @@
 
         <div class="flex items-center gap-4 pb-4 border-b border-slate-100">
             @if($user->foto)
-                <img src="{{ asset('storage/' . $user->foto) }}" alt="{{ $user->name }}" class="w-16 h-16 rounded-full object-cover border border-slate-200 shadow-sm">
+                <img src="{{ route('admin.profil.foto') }}" alt="{{ $user->name }}" class="w-16 h-16 rounded-full object-cover border border-slate-200 shadow-sm">
             @else
                 <div class="w-16 h-16 bg-[#092b72] text-white rounded-full flex items-center justify-center font-bold text-xl uppercase shadow-sm">
                     {{ substr($user->name, 0, 1) }}

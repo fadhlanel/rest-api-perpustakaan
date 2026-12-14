@@ -75,6 +75,7 @@ Route::domain('admin.ourlibrary.my.id')->prefix('admin')->name('admin.')->group(
         Route::put('pengaturan', [PengaturanController::class, 'update'])->name('pengaturan.update');
 
         Route::get('profil', [ProfilController::class, 'edit'])->name('profil.edit');
+        Route::get('profil/foto', [ProfilController::class, 'foto'])->name('profil.foto');
         Route::put('profil', [ProfilController::class, 'update'])->name('profil.update');
 
         Route::get('peminjaman', [PeminjamanController::class, 'index'])->name('peminjaman.index');
