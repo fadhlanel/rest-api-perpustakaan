@@ -15,7 +15,7 @@ class AdminModulesTest extends TestCase
 
     public function test_admin_login_is_available(): void
     {
-        $this->get('/admin/login')->assertOk();
+        $this->get('http://admin.ourlibrary.my.id/admin/login')->assertOk();
     }
 
     public function test_public_announcements_route_is_registered(): void
