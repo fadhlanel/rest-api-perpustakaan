@@ -28,7 +28,10 @@ class RegisterController extends Controller
             'nis' => ['required', 'digits_between:4,20'],
         ]);
 
-        $anggota = Anggota::where('nis', $data['nis'])->first();
+        $nis = trim($data['nis']);
+        $anggota = Anggota::where('nis', $nis)
+            ->orWhere('temp_nis', $nis)
+            ->first();
 
         if (! $anggota) {
             return $this->errorResponse('NIS belum terdaftar.', 404);

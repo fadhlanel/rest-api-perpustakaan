@@ -67,6 +67,22 @@ class AdminModulesTest extends TestCase
         ]);
     }
 
+    public function test_check_nis_finds_pending_member_by_temp_nis(): void
+    {
+        Anggota::create([
+            'nis' => null,
+            'temp_nis' => '20241013',
+            'nama' => 'Reza Maulana',
+            'kelas' => 'X RPL 1',
+            'status' => 'pending_approval',
+        ]);
+
+        $this->getJson('/api/v1/register/check-nis?nis=20241013')
+            ->assertOk()
+            ->assertJsonPath('data.nama', 'Reza Maulana')
+            ->assertJsonPath('data.kelas', 'X RPL 1');
+    }
+
     public function test_admin_can_store_master_data_via_json_inline(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
