@@ -19,7 +19,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>PustakaDigital</h1>
+            <h1>OurLibrary</h1>
         </div>
         <div class="content">
             <p>Halo <strong>{{ $nama }}</strong>,</p>
@@ -36,7 +36,7 @@
             
             <p>Jika Anda tidak meminta reset password, abaikan email ini. Akun Anda tetap aman.</p>
             
-            <p>Salam,<br>Tim PustakaDigital</p>
+            <p>Salam,<br>Tim OurLibrary</p>
         </div>
         <div class="footer">
             <p>Email ini dikirim secara otomatis. Mohon tidak membalas email ini.</p>

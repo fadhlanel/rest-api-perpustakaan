@@ -28,7 +28,7 @@ class PasswordResetMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Reset Password Akun PustakaDigital',
+            subject: 'Reset Password Akun OurLibrary',
         );
     }
 

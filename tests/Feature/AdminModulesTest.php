@@ -31,7 +31,7 @@ class AdminModulesTest extends TestCase
 
         $response->assertOk()
             ->assertJsonPath('success', true)
-            ->assertJsonPath('data.nama_perpustakaan', 'PustakaDigital')
+            ->assertJsonPath('data.nama_perpustakaan', 'OurLibrary')
             ->assertJsonPath('data.status_layanan', 'aktif')
             ->assertJsonPath('data.whatsapp_nomor', '081234567890');
     }

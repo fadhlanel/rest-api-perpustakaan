@@ -16,8 +16,8 @@
 </div>
 
 <form method="POST" action="{{ route('admin.buku.import.process') }}">@csrf
-    <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <table class="w-full min-w-[900px] text-left text-sm">
+    <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <table class="w-full table-auto text-left text-sm">
             <thead class="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">
                 <tr>
                     <th class="py-3.5 px-5">Pilih</th>

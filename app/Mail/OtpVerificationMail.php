@@ -28,7 +28,7 @@ class OtpVerificationMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Kode Verifikasi Akun PustakaDigital',
+            subject: 'Kode Verifikasi Akun OurLibrary',
         );
     }
 

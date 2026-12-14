@@ -18,7 +18,7 @@ class Pengaturan extends Model
      * Nilai default saat kunci belum tersimpan di database.
      */
     public const DEFAULTS = [
-        'nama_perpustakaan' => 'PustakaDigital',
+        'nama_perpustakaan' => 'OurLibrary',
         'nama_sekolah' => 'SMK Negeri 6 Jember',
         'durasi_peminjaman' => '7',
         'batas_buku' => '3',

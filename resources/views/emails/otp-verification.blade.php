@@ -19,11 +19,11 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>PustakaDigital</h1>
+            <h1>OurLibrary</h1>
         </div>
         <div class="content">
             <p>Halo <strong>{{ $nama }}</strong>,</p>
-            <p>Terima kasih telah mendaftar di PustakaDigital. Berikut adalah kode verifikasi Anda:</p>
+            <p>Terima kasih telah mendaftar di OurLibrary. Berikut adalah kode verifikasi Anda:</p>
             
             <div class="otp-box">
                 <div class="otp-code">{{ $otp }}</div>
@@ -32,7 +32,7 @@
             
             <p>Jangan bagikan kode ini kepada siapapun. Jika Anda tidak merasa mendaftar, abaikan email ini.</p>
             
-            <p>Salam,<br>Tim PustakaDigital</p>
+            <p>Salam,<br>Tim OurLibrary</p>
         </div>
         <div class="footer">
             <p>Email ini dikirim secara otomatis. Mohon tidak membalas email ini.</p>
