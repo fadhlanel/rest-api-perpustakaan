@@ -281,8 +281,6 @@ class BukuController extends Controller
             return back()->withErrors(['file' => 'Header CSV harus berisi Judul, ISBN, Kategori, Penulis, Penerbit, Stok.']);
         }
 
-        session(['buku_import_rows' => $rows]);
-
         return view('admin.buku.import-preview', compact('rows'));
     }
 

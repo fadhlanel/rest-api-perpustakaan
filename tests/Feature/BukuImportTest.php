@@ -11,6 +11,16 @@ class BukuImportTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_preview_does_not_store_csv_rows_in_session(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $file = UploadedFile::fake()->createWithContent('buku.csv', "Judul,ISBN,Kategori,Penulis,Penerbit,Stok\nJudul,ISBN,Kategori,Penulis,Penerbit,Stok");
+        $this->actingAs($admin)
+            ->post(route('admin.buku.import.preview'), ['file' => $file])
+            ->assertOk()
+            ->assertSessionMissing('buku_import_rows');
+    }
+
     public function test_import_csv_with_minimal_columns_succeeds(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
@@ -21,13 +31,12 @@ class BukuImportTest extends TestCase
             ->post(route('admin.buku.import.preview'), ['file' => $file])
             ->assertOk();
 
-        $this->actingAs($admin)
-            ->post(route('admin.buku.import.process'), [
-                'selected' => [0],
-                'rows' => [
-                    0 => ['Laskar Pelangi', '9789792212280', 'Novel', 'Andrea Hirata', 'Gramedia Pustaka Utama', '12'],
-                ],
-            ])
+        $this->post(route('admin.buku.import.process'), [
+            'selected' => [0],
+            'rows' => [
+                0 => ['Laskar Pelangi', '9789792212280', 'Novel', 'Andrea Hirata', 'Gramedia Pustaka Utama', '12'],
+            ],
+        ])
             ->assertRedirect(route('admin.buku.index'))
             ->assertSessionHas('success');
 
