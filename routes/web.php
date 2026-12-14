@@ -12,11 +12,19 @@ use App\Http\Controllers\Admin\PengumumanController;
 use App\Http\Controllers\Admin\PermintaanEditController;
 use App\Http\Controllers\Admin\ProfilController;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return redirect()->route('admin.login');
+Route::get('/', function (Request $request) {
+    return match ($request->getHost()) {
+        'admin.ourlibrary.my.id' => redirect()->route('admin.login'),
+        'api.ourlibrary.my.id' => response()->view('status', [
+            'databaseOk' => rescue(fn (): bool => (bool) DB::connection()->getPdo(), false),
+            'logs' => array_slice((array) cache()->store('file')->get('api_request_logs', []), 0, 20),
+        ]),
+        default => response()->view('welcome'),
+    };
 });
 
 Route::prefix('admin')->name('admin.')->group(function () {

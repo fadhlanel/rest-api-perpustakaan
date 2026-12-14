@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Pustaka Digital — API Status</title>
+    <title>OurLibrary | API Status</title>
     <style>
         body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; color: #1e293b; }
         h1 { font-size: 22px; margin: 0 0 4px; }
@@ -19,7 +19,7 @@
     </style>
 </head>
 <body>
-    <h1>Pustaka Digital — API Status</h1>
+    <h1>OurLibrary | API Status</h1>
     <p class="muted">REST API Perpustakaan SMK Negeri 6 Jember</p>
 
     <div class="cards">

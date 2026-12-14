@@ -24,9 +24,26 @@ class HealthCheckTest extends TestCase
             ]);
     }
 
-    public function test_root_redirects_to_api_status_page(): void
+    public function test_public_root_shows_development_page(): void
     {
-        $this->get('/')->assertRedirect('/admin/login');
+        $this->app['request']->server->set('HTTP_HOST', 'ourlibrary.my.id');
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Masih Dalam Pengembangan');
+    }
+
+    public function test_admin_root_redirects_to_login(): void
+    {
+        $this->get('https://admin.ourlibrary.my.id/')
+            ->assertRedirect('/admin/login');
+    }
+
+    public function test_api_root_shows_status_page(): void
+    {
+        $this->get('https://api.ourlibrary.my.id/')
+            ->assertOk()
+            ->assertSee('OurLibrary | API Status');
     }
 
     public function test_admin_api_status_page_requires_authentication(): void
