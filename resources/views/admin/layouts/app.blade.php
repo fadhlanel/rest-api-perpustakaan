@@ -22,8 +22,8 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         /* Poppins matches the rounded, readable reference style across admin screens. */
-        :root { --admin-font: 'Poppins', 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; }
-        body { font-family: var(--admin-font); }
+        :root { --admin-font: 'Poppins', 'Segoe UI', system-ui, sans-serif; }
+        html, body, .font-sans { font-family: var(--admin-font) !important; }
         /* Standalone responsive sidebar rules - immune to build/cache discrepancies */
         @media (min-width: 768px) {
             #adminSidebar {
