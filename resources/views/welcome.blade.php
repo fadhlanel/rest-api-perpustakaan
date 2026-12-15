@@ -50,12 +50,6 @@
             letter-spacing: -.04em;
             font-weight: 800;
         }
-        .company {
-            margin: 4.5rem 0 0;
-            color: var(--ink);
-            font-size: clamp(.95rem, 2vw, 1.2rem);
-            font-weight: 600;
-        }
         a {
             color: var(--blue);
             text-decoration: none;
@@ -64,7 +58,6 @@
         @media (max-width: 480px) {
             main { padding: 2rem 0; }
             .illustration { margin-bottom: 1rem; }
-            .company { margin-top: 3rem; }
         }
         @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
     </style>
@@ -72,25 +65,21 @@
 <body>
     <main>
         <svg class="illustration" viewBox="0 0 520 390" role="img" aria-labelledby="maintenance-title maintenance-desc">
-            <title id="maintenance-title">Ilustrasi pemeliharaan website</title>
-            <desc id="maintenance-desc">Petugas memperbaiki server perpustakaan.</desc>
-            <rect x="86" y="275" width="348" height="24" rx="7" fill="#334155"/>
-            <rect x="105" y="185" width="105" height="92" rx="8" fill="#64748b"/>
-            <rect x="315" y="175" width="105" height="102" rx="8" fill="#94a3b8"/>
-            <g fill="#22c55e"><rect x="120" y="204" width="12" height="7" rx="3"/><rect x="120" y="225" width="12" height="7" rx="3"/><rect x="330" y="196" width="12" height="7" rx="3"/><rect x="330" y="217" width="12" height="7" rx="3"/></g>
-            <g stroke="#1e293b" stroke-width="8" stroke-linecap="round" fill="none"><path d="M158 185v-34h52"/><path d="M368 175v-36h-52"/><path d="M158 277v25"/><path d="M368 277v25"/></g>
-            <path d="M222 178c0-39 31-71 69-71s69 32 69 71v35H222z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="4"/>
-            <circle cx="291" cy="97" r="44" fill="#f1b79b"/>
-            <path d="M249 92c3-43 73-55 86-2-21-11-54-10-86 2z" fill="#f59e0b"/>
-            <rect x="258" y="115" width="66" height="48" rx="14" fill="#0ea5e9"/>
-            <path d="M258 163 205 249h61l25-58 30 58h64l-54-86" fill="#0284c7"/>
-            <path d="M255 132 218 190" stroke="#f1b79b" stroke-width="18" stroke-linecap="round"/><path d="M326 134 370 203" stroke="#f1b79b" stroke-width="18" stroke-linecap="round"/>
-            <path d="m198 237 27-34 29 22-29 35z" fill="#f59e0b"/><path d="m362 201 28 28-29 28-27-27z" fill="#f59e0b"/>
-            <g fill="#f59e0b"><path d="m83 82 10 24 25 10-25 10-10 25-10-25-25-10 25-10z"/><path d="m431 104 7 17 18 7-18 7-7 18-7-18-18-7 18-7z"/></g>
+            <title id="maintenance-title">Ilustrasi katalog perpustakaan sedang disiapkan</title>
+            <desc id="maintenance-desc">Tumpukan buku dan tanaman kecil di atas meja.</desc>
+            <rect x="82" y="293" width="356" height="18" rx="9" fill="#334155"/>
+            <rect x="122" y="254" width="224" height="38" rx="5" fill="#1e5bb5" transform="rotate(-7 122 254)"/>
+            <rect x="153" y="211" width="230" height="40" rx="5" fill="#f59e0b" transform="rotate(6 153 211)"/>
+            <rect x="112" y="170" width="235" height="42" rx="5" fill="#0d1e3a" transform="rotate(-4 112 170)"/>
+            <path d="M376 292c7-42 7-70-7-98 28 16 39 44 32 98z" fill="#22c55e"/>
+            <path d="M378 257c22-32 42-39 62-39-8 29-27 45-62 49zM375 228c-20-28-39-35-57-31 8 27 26 39 57 42z" fill="#16a34a"/>
+            <path d="M385 292v-91" stroke="#166534" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="385" cy="169" r="16" fill="#f59e0b"/>
+            <path d="M385 130v-26M354 143l-18-18M416 143l18-18M342 172h-25M428 172h25" stroke="#f59e0b" stroke-width="7" stroke-linecap="round"/>
+            <path d="M122 157c30-22 60-22 89 0" stroke="#2563eb" stroke-width="8" stroke-linecap="round" fill="none"/>
         </svg>
         <p class="eyebrow">WE ARE COMING SOON</p>
         <h1>Website sedang dalam pemeliharaan!</h1>
-        <p class="company">PT LAVACORP TEKNOLOGI INDONESIA</p>
     </main>
 </body>
 </html>
