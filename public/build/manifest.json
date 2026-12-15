@@ -1,42 +1,42 @@
 {
-  "_fonts-BIrAFP05.css": {
-    "file": "assets/fonts-BIrAFP05.css",
-    "src": "_fonts-BIrAFP05.css"
+  "_dm-sans-400-normal-BwCSEQnW.woff": {
+    "file": "assets/dm-sans-400-normal-BwCSEQnW.woff",
+    "src": "_dm-sans-400-normal-BwCSEQnW.woff"
   },
-  "_nunito-sans-400-normal-AkRraKH2.woff2": {
-    "file": "assets/nunito-sans-400-normal-AkRraKH2.woff2",
-    "src": "_nunito-sans-400-normal-AkRraKH2.woff2"
+  "_dm-sans-400-normal-CW0RaeGs.woff2": {
+    "file": "assets/dm-sans-400-normal-CW0RaeGs.woff2",
+    "src": "_dm-sans-400-normal-CW0RaeGs.woff2"
   },
-  "_nunito-sans-400-normal-DY9yCUyQ.woff": {
-    "file": "assets/nunito-sans-400-normal-DY9yCUyQ.woff",
-    "src": "_nunito-sans-400-normal-DY9yCUyQ.woff"
+  "_dm-sans-500-normal-B9HHJjqV.woff2": {
+    "file": "assets/dm-sans-500-normal-B9HHJjqV.woff2",
+    "src": "_dm-sans-500-normal-B9HHJjqV.woff2"
   },
-  "_nunito-sans-500-normal-BkymD7ni.woff": {
-    "file": "assets/nunito-sans-500-normal-BkymD7ni.woff",
-    "src": "_nunito-sans-500-normal-BkymD7ni.woff"
+  "_dm-sans-500-normal-Dr3UlScf.woff": {
+    "file": "assets/dm-sans-500-normal-Dr3UlScf.woff",
+    "src": "_dm-sans-500-normal-Dr3UlScf.woff"
   },
-  "_nunito-sans-500-normal-DlmaWqTx.woff2": {
-    "file": "assets/nunito-sans-500-normal-DlmaWqTx.woff2",
-    "src": "_nunito-sans-500-normal-DlmaWqTx.woff2"
+  "_dm-sans-600-normal-Aqo67rzb.woff2": {
+    "file": "assets/dm-sans-600-normal-Aqo67rzb.woff2",
+    "src": "_dm-sans-600-normal-Aqo67rzb.woff2"
   },
-  "_nunito-sans-600-normal-BtVRvDNj.woff2": {
-    "file": "assets/nunito-sans-600-normal-BtVRvDNj.woff2",
-    "src": "_nunito-sans-600-normal-BtVRvDNj.woff2"
+  "_dm-sans-600-normal-BmdmIIQ2.woff": {
+    "file": "assets/dm-sans-600-normal-BmdmIIQ2.woff",
+    "src": "_dm-sans-600-normal-BmdmIIQ2.woff"
   },
-  "_nunito-sans-600-normal-DLks-Kj1.woff": {
-    "file": "assets/nunito-sans-600-normal-DLks-Kj1.woff",
-    "src": "_nunito-sans-600-normal-DLks-Kj1.woff"
+  "_dm-sans-700-normal-CUSSCpQX.woff": {
+    "file": "assets/dm-sans-700-normal-CUSSCpQX.woff",
+    "src": "_dm-sans-700-normal-CUSSCpQX.woff"
   },
-  "_nunito-sans-700-normal-CICRJDmU.woff2": {
-    "file": "assets/nunito-sans-700-normal-CICRJDmU.woff2",
-    "src": "_nunito-sans-700-normal-CICRJDmU.woff2"
+  "_dm-sans-700-normal-DvUfVpUG.woff2": {
+    "file": "assets/dm-sans-700-normal-DvUfVpUG.woff2",
+    "src": "_dm-sans-700-normal-DvUfVpUG.woff2"
   },
-  "_nunito-sans-700-normal-CLVG92B9.woff": {
-    "file": "assets/nunito-sans-700-normal-CLVG92B9.woff",
-    "src": "_nunito-sans-700-normal-CLVG92B9.woff"
+  "_fonts-BxLh4DQe.css": {
+    "file": "assets/fonts-BxLh4DQe.css",
+    "src": "_fonts-BxLh4DQe.css"
   },
   "resources/css/app.css": {
-    "file": "assets/app-DsE0lpta.css",
+    "file": "assets/app-DEpfk-tD.css",
     "name": "app",
     "names": [
       "app.css"

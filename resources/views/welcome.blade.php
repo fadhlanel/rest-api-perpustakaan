@@ -43,6 +43,12 @@
             font-weight: 600;
             letter-spacing: .02em;
         }
+        .credit {
+            margin: 2.5rem 0 0;
+            color: var(--muted);
+            font-size: .875rem;
+            font-weight: 600;
+        }
         h1 {
             margin: 0;
             font-size: clamp(2rem, 6vw, 3.75rem);
@@ -78,8 +84,9 @@
             <path d="M385 130v-26M354 143l-18-18M416 143l18-18M342 172h-25M428 172h25" stroke="#f59e0b" stroke-width="7" stroke-linecap="round"/>
             <path d="M122 157c30-22 60-22 89 0" stroke="#2563eb" stroke-width="8" stroke-linecap="round" fill="none"/>
         </svg>
-        <p class="eyebrow">WE ARE COMING SOON</p>
-        <h1>Website sedang dalam pemeliharaan!</h1>
+        <p class="eyebrow">FITUR PENCARIAN KATALOG PUBLIK</p>
+        <h1>Website masih dalam tahap pengembangan</h1>
+        <p class="credit">OurLibrary</p>
     </main>
 </body>
 </html>
