@@ -68,6 +68,10 @@ class PeminjamanController extends Controller
             return $this->errorResponse('Sesi tidak valid. Silakan masuk kembali.', 401);
         }
 
+        if ($anggota->status !== 'active') {
+            return $this->errorResponse('Akun anda belum diaktifkan. Menunggu persetujuan Admin.', 403);
+        }
+
         $validated = $request->validated();
         $validated['anggota_id'] = $anggota->id;
         $validated['nis'] = $anggota->nis;

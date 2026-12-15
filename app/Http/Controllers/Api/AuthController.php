@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Anggota;
+use App\Models\Denda;
+use App\Models\Peminjaman;
 use App\Models\ProfileEditRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -174,6 +176,20 @@ class AuthController extends Controller
             'email' => $anggota->email,
             'telepon' => $anggota->telepon,
             'status' => $anggota->status,
+            'buku_dibaca' => $anggota->peminjaman()
+                ->where('status', Peminjaman::STATUS_DIKEMBALIKAN)
+                ->count(),
+            'buku_aktif' => $anggota->peminjaman()
+                ->where('status', Peminjaman::STATUS_DIPINJAM)
+                ->where(function ($query): void {
+                    $query->whereNull('status_reservasi')
+                        ->orWhereNotIn('status_reservasi', [
+                            Peminjaman::STATUS_RESERVASI_DIBATALKAN,
+                            Peminjaman::STATUS_RESERVASI_EXPIRED,
+                        ]);
+                })
+                ->count(),
+            'denda' => Denda::where('anggota_id', $anggota->id)->count(),
         ];
     }
 }

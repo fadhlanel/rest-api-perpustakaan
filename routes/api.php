@@ -12,6 +12,10 @@ use App\Http\Controllers\Api\PengumumanController;
 use App\Http\Controllers\Api\PenulisController;
 use App\Http\Controllers\Api\RegisterController;
 use App\Http\Controllers\Api\UlasanController;
+use App\Models\Anggota;
+use App\Models\Buku;
+use App\Models\Kategori;
+use App\Models\Peminjaman;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -63,6 +67,18 @@ Route::prefix('v1')->group(function () {
 
     Route::get('pengumuman', [PengumumanController::class, 'index']);
     Route::get('pengumuman/{pengumuman}', [PengumumanController::class, 'show']);
+
+    // Public stats for welcome page
+    Route::get('public/stats', function () {
+        return response()->json([
+            'data' => [
+                'total_books' => Buku::where('stok_tersedia', '>', 0)->count(),
+                'total_members' => Anggota::where('status', 'active')->count(),
+                'loans_today' => Peminjaman::whereDate('created_at', now())->count(),
+                'total_categories' => Kategori::count(),
+            ],
+        ]);
+    });
 
     Route::get('pengembalian', [PengembalianController::class, 'index']);
     Route::post('pengembalian', [PengembalianController::class, 'store']);
