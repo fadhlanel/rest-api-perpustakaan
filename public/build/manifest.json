@@ -1,42 +1,42 @@
 {
-  "_dm-sans-400-normal-BwCSEQnW.woff": {
-    "file": "assets/dm-sans-400-normal-BwCSEQnW.woff",
-    "src": "_dm-sans-400-normal-BwCSEQnW.woff"
+  "_fonts-BZD_N7gE.css": {
+    "file": "assets/fonts-BZD_N7gE.css",
+    "src": "_fonts-BZD_N7gE.css"
   },
-  "_dm-sans-400-normal-CW0RaeGs.woff2": {
-    "file": "assets/dm-sans-400-normal-CW0RaeGs.woff2",
-    "src": "_dm-sans-400-normal-CW0RaeGs.woff2"
+  "_manrope-400-normal-8tf8FM3T.woff": {
+    "file": "assets/manrope-400-normal-8tf8FM3T.woff",
+    "src": "_manrope-400-normal-8tf8FM3T.woff"
   },
-  "_dm-sans-500-normal-B9HHJjqV.woff2": {
-    "file": "assets/dm-sans-500-normal-B9HHJjqV.woff2",
-    "src": "_dm-sans-500-normal-B9HHJjqV.woff2"
+  "_manrope-400-normal-PaqtzbVb.woff2": {
+    "file": "assets/manrope-400-normal-PaqtzbVb.woff2",
+    "src": "_manrope-400-normal-PaqtzbVb.woff2"
   },
-  "_dm-sans-500-normal-Dr3UlScf.woff": {
-    "file": "assets/dm-sans-500-normal-Dr3UlScf.woff",
-    "src": "_dm-sans-500-normal-Dr3UlScf.woff"
+  "_manrope-500-normal-BYYD-dBL.woff2": {
+    "file": "assets/manrope-500-normal-BYYD-dBL.woff2",
+    "src": "_manrope-500-normal-BYYD-dBL.woff2"
   },
-  "_dm-sans-600-normal-Aqo67rzb.woff2": {
-    "file": "assets/dm-sans-600-normal-Aqo67rzb.woff2",
-    "src": "_dm-sans-600-normal-Aqo67rzb.woff2"
+  "_manrope-500-normal-DMZssgOp.woff": {
+    "file": "assets/manrope-500-normal-DMZssgOp.woff",
+    "src": "_manrope-500-normal-DMZssgOp.woff"
   },
-  "_dm-sans-600-normal-BmdmIIQ2.woff": {
-    "file": "assets/dm-sans-600-normal-BmdmIIQ2.woff",
-    "src": "_dm-sans-600-normal-BmdmIIQ2.woff"
+  "_manrope-600-normal-4f0koTD-.woff2": {
+    "file": "assets/manrope-600-normal-4f0koTD-.woff2",
+    "src": "_manrope-600-normal-4f0koTD-.woff2"
   },
-  "_dm-sans-700-normal-CUSSCpQX.woff": {
-    "file": "assets/dm-sans-700-normal-CUSSCpQX.woff",
-    "src": "_dm-sans-700-normal-CUSSCpQX.woff"
+  "_manrope-600-normal-BIPwMcit.woff": {
+    "file": "assets/manrope-600-normal-BIPwMcit.woff",
+    "src": "_manrope-600-normal-BIPwMcit.woff"
   },
-  "_dm-sans-700-normal-DvUfVpUG.woff2": {
-    "file": "assets/dm-sans-700-normal-DvUfVpUG.woff2",
-    "src": "_dm-sans-700-normal-DvUfVpUG.woff2"
+  "_manrope-700-normal-BZp_XxE4.woff2": {
+    "file": "assets/manrope-700-normal-BZp_XxE4.woff2",
+    "src": "_manrope-700-normal-BZp_XxE4.woff2"
   },
-  "_fonts-BxLh4DQe.css": {
-    "file": "assets/fonts-BxLh4DQe.css",
-    "src": "_fonts-BxLh4DQe.css"
+  "_manrope-700-normal-DGRFkw-m.woff": {
+    "file": "assets/manrope-700-normal-DGRFkw-m.woff",
+    "src": "_manrope-700-normal-DGRFkw-m.woff"
   },
   "resources/css/app.css": {
-    "file": "assets/app-DEpfk-tD.css",
+    "file": "assets/app-mZIaV3ty.css",
     "name": "app",
     "names": [
       "app.css"

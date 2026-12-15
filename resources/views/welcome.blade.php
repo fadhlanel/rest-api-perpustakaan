@@ -28,7 +28,7 @@
                 linear-gradient(150deg, transparent 48%, rgba(148, 163, 184, .08) 49%, transparent 50%);
             background-size: 96px 96px;
             color: var(--ink);
-            font-family: 'Poppins', 'Nunito Sans', 'Segoe UI', system-ui, sans-serif;
+            font-family: 'DM Sans', 'Segoe UI', system-ui, sans-serif;
             text-align: center;
         }
         main { width: min(100% - 2rem, 720px); padding: 3rem 0; }
