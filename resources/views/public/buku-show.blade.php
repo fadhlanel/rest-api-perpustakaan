@@ -127,7 +127,7 @@
                         </div>
 
                         <div class="flex flex-col justify-between gap-md rounded-lg border border-outline-subtle bg-surface p-lg sm:flex-row sm:items-center">
-                            <div class="max-w-md">
+                            <div class="max-w-[28rem]">
                                 <p class="font-label text-label-lg text-on-surface">Cara meminjam buku ini</p>
                                 <p class="mt-xs text-body-sm text-on-surface-muted">Ajukan peminjaman lewat aplikasi Android OurLibrary atau tunjukkan kartu pelajar di meja sirkulasi lantai 1.</p>
                             </div>

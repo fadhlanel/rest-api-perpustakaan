@@ -139,18 +139,18 @@
 
                 <div id="state-initial" hidden class="rounded-xl border border-outline-subtle bg-white p-8 text-center">
                     <h3 class="font-headline text-[18px] font-bold leading-[26px] text-tinta">Mulai cari koleksi perpustakaan</h3>
-                    <p class="mx-auto mt-2 max-w-md font-body text-[15px] leading-[22px] text-on-surface-muted">Ketik judul buku, nama penulis, atau pilih kategori pada kolom pencarian di atas untuk melihat ketersediaan di rak.</p>
+                    <p class="mx-auto mt-2 max-w-[28rem] font-body text-[15px] leading-[22px] text-on-surface-muted">Ketik judul buku, nama penulis, atau pilih kategori pada kolom pencarian di atas untuk melihat ketersediaan di rak.</p>
                 </div>
 
                 <div id="state-empty" hidden class="rounded-xl border border-outline-subtle bg-white p-8 text-center">
                     <h3 class="font-headline text-[18px] font-bold leading-[26px] text-tinta">Buku tidak ditemukan</h3>
-                    <p class="mx-auto mt-2 max-w-md font-body text-[15px] leading-[22px] text-on-surface-muted">Coba periksa ejaan kata kunci, gunakan kata yang lebih singkat, atau ubah pilihan kategori ke Semua Kategori.</p>
+                    <p class="mx-auto mt-2 max-w-[28rem] font-body text-[15px] leading-[22px] text-on-surface-muted">Coba periksa ejaan kata kunci, gunakan kata yang lebih singkat, atau ubah pilihan kategori ke Semua Kategori.</p>
                     <button type="button" id="reset-search-btn" class="mt-6 inline-flex h-11 items-center justify-center rounded-lg border border-outline bg-white px-6 font-label text-[15px] font-bold leading-5 text-primary transition-colors duration-150 hover:bg-secondary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">Tampilkan semua koleksi</button>
                 </div>
 
                 <div id="state-error" hidden class="rounded-xl border border-error bg-error-surface p-8 text-center">
                     <h3 class="font-headline text-[18px] font-bold leading-[26px] text-on-error-surface">Gagal memuat data katalog</h3>
-                    <p class="mx-auto mt-2 max-w-md font-body text-[15px] leading-[22px] text-on-error-surface">Koneksi ke server katalog perpustakaan sedang terganggu. Silakan muat ulang dalam beberapa saat.</p>
+                    <p class="mx-auto mt-2 max-w-[28rem] font-body text-[15px] leading-[22px] text-on-error-surface">Koneksi ke server katalog perpustakaan sedang terganggu. Silakan muat ulang dalam beberapa saat.</p>
                     <button type="button" id="retry-search-btn" class="mt-6 inline-flex h-11 items-center justify-center rounded-lg bg-error px-6 font-label text-[15px] font-bold leading-5 text-white transition-opacity duration-150 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">Muat ulang katalog</button>
                 </div>
 
