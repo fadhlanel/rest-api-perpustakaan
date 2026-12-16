@@ -20,7 +20,7 @@ class PublicCatalogTest extends TestCase
 
         $this->get('https://ourlibrary.my.id/')
             ->assertOk()
-            ->assertSee('Website masih dalam tahap pengembangan')
+            ->assertSee('Jelajahi koleksi buku perpustakaan')
             ->assertSee('Laskar Pelangi')
             ->assertSee('pustaka-digital-release.apk')
             ->assertSee('Pertanyaan yang sering diajukan')

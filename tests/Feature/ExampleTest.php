@@ -13,6 +13,6 @@ class ExampleTest extends TestCase
     {
         $this->get('https://ourlibrary.my.id/')
             ->assertOk()
-            ->assertSee('Website masih dalam tahap pengembangan');
+            ->assertSee('Jelajahi koleksi buku perpustakaan');
     }
 }
