@@ -30,7 +30,7 @@ class HealthCheckTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('Masih Dalam Pengembangan');
+            ->assertSee('Website masih dalam tahap pengembangan');
     }
 
     public function test_admin_root_redirects_to_login(): void

@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\PengaturanController;
 use App\Http\Controllers\Admin\PengumumanController;
 use App\Http\Controllers\Admin\PermintaanEditController;
 use App\Http\Controllers\Admin\ProfilController;
+use App\Http\Controllers\PublicController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -23,9 +24,12 @@ Route::get('/', function (Request $request) {
             'databaseOk' => rescue(fn (): bool => (bool) DB::connection()->getPdo(), false),
             'logs' => array_slice((array) cache()->store('file')->get('api_request_logs', []), 0, 20),
         ]),
-        default => response()->view('welcome'),
+        default => app(PublicController::class)->index($request),
     };
-});
+})->name('home');
+
+Route::get('/cari', [PublicController::class, 'search'])->name('public.search');
+Route::get('/buku/{buku}', [PublicController::class, 'showBook'])->name('public.book.show');
 
 Route::domain('admin.ourlibrary.my.id')->prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest')->group(function () {

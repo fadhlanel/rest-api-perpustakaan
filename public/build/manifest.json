@@ -36,12 +36,21 @@
     "src": "_manrope-700-normal-DGRFkw-m.woff"
   },
   "resources/css/app.css": {
-    "file": "assets/app-mZIaV3ty.css",
+    "file": "assets/app-CePAzyuV.css",
     "name": "app",
     "names": [
       "app.css"
     ],
     "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/css/public.css": {
+    "file": "assets/public-u1daocU0.css",
+    "name": "public",
+    "names": [
+      "public.css"
+    ],
+    "src": "resources/css/public.css",
     "isEntry": true
   },
   "resources/js/app.js": {
