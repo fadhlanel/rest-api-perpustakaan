@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 
 @source '../views/welcome.blade.php';
+@source '../views/public/**/*.blade.php';
 
 @font-face {
     font-family: 'Manrope';

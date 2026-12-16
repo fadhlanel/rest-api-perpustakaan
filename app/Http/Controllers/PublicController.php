@@ -8,6 +8,7 @@ use App\Models\Kategori;
 use App\Models\Peminjaman;
 use App\Models\Pengaturan;
 use App\Models\Pengumuman;
+use App\Models\Ulasan;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -20,10 +21,7 @@ class PublicController extends Controller
      */
     public function index(Request $request): View
     {
-        $settings = [];
-        foreach (Pengaturan::DEFAULTS as $key => $default) {
-            $settings[$key] = Pengaturan::get($key, $default);
-        }
+        $settings = $this->settings();
 
         $popularBooks = Buku::query()
             ->with(['kategori', 'penulis', 'penerbit'])
@@ -133,13 +131,153 @@ class PublicController extends Controller
     }
 
     /**
-     * Detail buku untuk modal di halaman publik.
+     * Halaman detail buku publik. Klien JSON tetap menerima payload detail.
      */
-    public function showBook(Buku $buku): JsonResponse
+    public function showBook(Request $request, Buku $buku): JsonResponse|View
     {
-        $buku->load(['kategori', 'penulis', 'penerbit', 'tags']);
+        if ($request->expectsJson()) {
+            $buku->load(['kategori', 'penulis', 'penerbit', 'tags']);
 
-        return response()->json($this->bukuPayload($buku, true));
+            return response()->json($this->bukuPayload($buku, true));
+        }
+
+        $settings = $this->settings();
+        $buku->load(['kategori', 'penulis', 'penerbit', 'tags'])->loadCount('peminjaman');
+
+        $jumlahPerBintang = $this->ratingDistribution($buku);
+        $totalUlasan = array_sum($jumlahPerBintang);
+        $rataRating = $totalUlasan > 0
+            ? round(collect($jumlahPerBintang)->map(fn (int $jumlah, int $bintang): int => $jumlah * $bintang)->sum() / $totalUlasan, 1)
+            : 0.0;
+        $distribusiRating = collect($jumlahPerBintang)
+            ->map(fn (int $jumlah): array => [
+                'jumlah' => $jumlah,
+                'persen' => $totalUlasan > 0 ? (int) round($jumlah / $totalUlasan * 100) : 0,
+            ])
+            ->all();
+
+        return view('public.buku-show', [
+            'settings' => $settings,
+            'buku' => $buku,
+            'distribusiRating' => $distribusiRating,
+            'totalUlasan' => $totalUlasan,
+            'rataRating' => $rataRating,
+            'ulasan' => $this->latestReviews($buku),
+            'relatedBooks' => $this->relatedBooks($buku),
+        ]);
+    }
+
+    /**
+     * Konfigurasi situs yang dipakai halaman publik.
+     *
+     * @return array<string, string>
+     */
+    private function settings(): array
+    {
+        $settings = [];
+
+        foreach (Pengaturan::DEFAULTS as $key => $default) {
+            $settings[$key] = Pengaturan::get($key, $default);
+        }
+
+        return $settings;
+    }
+
+    /**
+     * Jumlah ulasan per bintang, diurutkan dari bintang 5 sampai 1.
+     *
+     * @return array<int, int>
+     */
+    private function ratingDistribution(Buku $buku): array
+    {
+        $counts = $buku->ulasan()
+            ->selectRaw('rating, count(*) as jumlah')
+            ->groupBy('rating')
+            ->pluck('jumlah', 'rating');
+
+        $distribution = [];
+
+        for ($bintang = 5; $bintang >= 1; $bintang--) {
+            $distribution[$bintang] = (int) ($counts[$bintang] ?? 0);
+        }
+
+        return $distribution;
+    }
+
+    /**
+     * Ulasan terbaru untuk ditampilkan tanpa membocorkan NIS.
+     *
+     * @return array<int, array{nama: string, kelas: string|null, rating: int, komentar: string|null, waktu: string}>
+     */
+    private function latestReviews(Buku $buku, int $limit = 5): array
+    {
+        $reviews = $buku->ulasan()->latest()->take($limit)->get();
+        $anggotaIds = $reviews->pluck('anggota_id')->filter()->unique()->values();
+        $nisList = $reviews->pluck('nis')->filter()->unique()->values();
+
+        $anggotaById = Anggota::query()
+            ->whereIn('id', $anggotaIds)
+            ->get()
+            ->keyBy('id');
+        $anggotaByNis = Anggota::query()
+            ->whereIn('nis', $nisList)
+            ->get()
+            ->keyBy(fn (Anggota $anggota): string => strtolower((string) $anggota->nis));
+
+        return $reviews->map(function (Ulasan $ulasan) use ($anggotaById, $anggotaByNis): array {
+            $anggota = $ulasan->anggota_id ? $anggotaById->get($ulasan->anggota_id) : null;
+            $anggota ??= $anggotaByNis->get(strtolower((string) $ulasan->nis));
+            $waktu = $ulasan->created_at?->locale('id')->diffForHumans();
+
+            return [
+                'nama' => $anggota?->nama ?: 'Anggota Perpustakaan',
+                'kelas' => $anggota?->kelas,
+                'rating' => (int) $ulasan->rating,
+                'komentar' => $ulasan->komentar,
+                'waktu' => $waktu ? str_replace(' yang lalu', ' lalu', $waktu) : '-',
+            ];
+        })->all();
+    }
+
+    /**
+     * Koleksi terkait: kategori yang sama lebih dulu, lalu buku terbaru.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function relatedBooks(Buku $buku, int $limit = 4): array
+    {
+        $relations = ['kategori', 'penulis', 'penerbit'];
+        $related = collect();
+
+        if ($buku->kategori_id) {
+            $related = Buku::query()
+                ->with($relations)
+                ->where('id', '!=', $buku->id)
+                ->where('kategori_id', $buku->kategori_id)
+                ->orderByDesc('id')
+                ->limit($limit)
+                ->get();
+        }
+
+        $remaining = $limit - $related->count();
+
+        if ($remaining > 0) {
+            $excludedIds = $related->pluck('id')->push($buku->id)->all();
+
+            $related = $related->merge(
+                Buku::query()
+                    ->with($relations)
+                    ->whereNotIn('id', $excludedIds)
+                    ->orderByDesc('id')
+                    ->limit($remaining)
+                    ->get()
+            );
+        }
+
+        return $related
+            ->map(fn (Buku $book): array => $this->bukuPayload($book))
+            ->values()
+            ->all();
     }
 
     /**

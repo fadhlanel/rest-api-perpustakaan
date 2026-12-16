@@ -55,59 +55,7 @@
         Langsung ke pencarian katalog
     </a>
 
-    <header class="sticky top-0 z-30 bg-primary text-white">
-        <div class="md:hidden">
-            <div class="flex h-[60px] items-center px-4 py-2">
-                <a href="#top" class="inline-flex h-11 items-center gap-2 rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-tinta" aria-hidden="true">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M15.2 9.2c.6-2.4-.9-4.7-3.4-5.1-2.8-.5-5.6 1.6-6.1 4.6-.6 3.5 1.8 6.8 5.3 7.3 3.2.5 6.2-1.7 6.8-4.8"></path>
-                            <path d="M10.2 10.3c-.4 1.3.4 2.7 1.7 3 1.4.3 2.7-.6 2.9-2"></path>
-                            <path d="M12 15.8c0 2.1.7 3.8 2.2 4.9"></path>
-                            <path d="M12 17.6c-2.2-.8-4.4.3-5.2 2.4 2.2.8 4.4-.3 5.2-2.4Z"></path>
-                            <path d="M13.3 19.3c1.8-1.4 4.2-1.1 5.6.7-1.8 1.4-4.2 1.1-5.6-.7Z"></path>
-                        </svg>
-                    </span>
-                    <span class="flex flex-col">
-                        <span class="text-[15px] font-bold leading-[18.75px] text-white">{{ $namaPerpustakaan }}</span>
-                        <span class="text-[12px] leading-[15px] tracking-[0.1px] text-primary-container">{{ $namaSekolah }}</span>
-                    </span>
-                </a>
-            </div>
-            <nav aria-label="Navigasi utama" class="flex h-[45px] items-center gap-1 border-t border-white/20 px-4">
-                <a href="#katalog" class="inline-flex h-11 flex-1 items-center justify-center rounded-lg text-[13px] font-bold leading-[18px] text-white hover:text-amber focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Katalog</a>
-                <a href="#unduh-apk" class="inline-flex h-11 flex-1 items-center justify-center rounded-lg text-[13px] font-bold leading-[18px] text-white hover:text-amber focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Unduh APK</a>
-                <a href="#pengumuman" class="inline-flex h-11 flex-1 items-center justify-center rounded-lg text-[13px] font-bold leading-[18px] text-white hover:text-amber focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Pengumuman</a>
-                <a href="#kontak" class="inline-flex h-11 flex-1 items-center justify-center rounded-lg text-[13px] font-bold leading-[18px] text-white hover:text-amber focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Kontak</a>
-            </nav>
-        </div>
-
-        <div class="hidden md:block">
-            <div class="mx-auto flex h-[72px] w-full max-w-[1200px] items-center justify-between px-8">
-                <a href="#top" class="inline-flex h-11 items-center gap-2 rounded-lg py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-tinta" aria-hidden="true">
-                        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M15.2 9.2c.6-2.4-.9-4.7-3.4-5.1-2.8-.5-5.6 1.6-6.1 4.6-.6 3.5 1.8 6.8 5.3 7.3 3.2.5 6.2-1.7 6.8-4.8"></path>
-                            <path d="M10.2 10.3c-.4 1.3.4 2.7 1.7 3 1.4.3 2.7-.6 2.9-2"></path>
-                            <path d="M12 15.8c0 2.1.7 3.8 2.2 4.9"></path>
-                            <path d="M12 17.6c-2.2-.8-4.4.3-5.2 2.4 2.2.8 4.4-.3 5.2-2.4Z"></path>
-                            <path d="M13.3 19.3c1.8-1.4 4.2-1.1 5.6.7-1.8 1.4-4.2 1.1-5.6-.7Z"></path>
-                        </svg>
-                    </span>
-                    <span class="flex flex-col">
-                        <span class="text-[15px] font-bold leading-[18.75px] text-white">{{ $namaPerpustakaan }}</span>
-                        <span class="text-[12px] leading-[15px] tracking-[0.1px] text-primary-container">{{ $namaSekolah }}</span>
-                    </span>
-                </a>
-                <nav aria-label="Navigasi utama" class="flex items-center gap-6">
-                    <a href="#katalog" class="inline-flex h-11 items-center justify-center rounded-lg px-2 text-[15px] font-bold leading-5 text-white hover:text-amber focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Katalog</a>
-                    <a href="#unduh-apk" class="inline-flex h-11 items-center justify-center rounded-lg px-2 text-[15px] font-bold leading-5 text-white hover:text-amber focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Unduh Aplikasi</a>
-                    <a href="#pengumuman" class="inline-flex h-11 items-center justify-center rounded-lg px-2 text-[15px] font-bold leading-5 text-white hover:text-amber focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Pengumuman</a>
-                    <a href="#kontak" class="inline-flex h-11 items-center justify-center rounded-lg px-2 text-[15px] font-bold leading-5 text-white hover:text-amber focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Kontak</a>
-                </nav>
-            </div>
-        </div>
-    </header>
+    @include('public.partials.header')
 
     <main id="main-content" class="flex-1">
         <section id="top" class="border-b border-outline-subtle bg-white px-4 py-8 md:px-10 md:py-12">
@@ -208,7 +156,7 @@
 
                 <div id="book-results-grid" class="grid grid-cols-2 gap-2 pt-3 md:grid-cols-6 md:gap-4 md:pt-0">
                     @forelse ($featuredBooks as $book)
-                        <button type="button" data-book-id="{{ $book['id'] }}" class="book-card group relative h-[334.5px] flex-col rounded-xl border border-outline-subtle bg-white p-2 text-left transition-colors duration-150 hover:border-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 md:h-[380px] md:p-4 {{ $loop->index >= 4 ? 'hidden md:flex' : 'flex' }}">
+                        <a href="{{ route('public.book.show', $book['id']) }}" class="book-card group relative h-[334.5px] flex-col rounded-xl border border-outline-subtle bg-white p-2 text-left transition-colors duration-150 hover:border-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 md:h-[380px] md:p-4 {{ $loop->index >= 4 ? 'hidden md:flex' : 'flex' }}">
                             <div class="mb-2 flex aspect-[2/3] w-full shrink-0 items-center justify-center overflow-hidden rounded-lg border border-outline-subtle bg-surface-muted md:mb-4">
                                 @if ($book['sampul'])
                                     <img src="{{ $book['sampul'] }}" alt="Sampul buku {{ $book['judul'] }}" loading="lazy" class="h-full w-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
@@ -231,7 +179,7 @@
                                     <span class="font-body text-[12px] leading-4 tracking-[0.1px] text-on-surface-muted tabular-nums">Stok: {{ $book['stok_tersedia'] }}/{{ $book['stok'] }}</span>
                                 </div>
                             </div>
-                        </button>
+                        </a>
                     @empty
                         <p class="col-span-full rounded-xl border border-outline-subtle bg-white px-4 py-8 text-center font-body text-[15px] leading-[22px] text-on-surface-muted">Belum ada koleksi buku yang dapat ditampilkan.</p>
                     @endforelse
@@ -611,93 +559,7 @@
         </section>
     </main>
 
-    <footer id="kontak" class="bg-primary px-4 py-8 text-white md:px-10 md:py-12">
-        <div class="mx-auto w-full max-w-[1200px] md:px-8">
-            <div class="md:hidden">
-                <p class="font-title text-[18px] font-bold leading-[26px] text-white">{{ $namaPerpustakaan }}</p>
-                <p class="mt-1 font-body text-[14px] leading-5 text-primary-container">{{ $namaSekolah }} &middot; Jl. Pendidikan No. 14, Bandung</p>
-                <p class="mb-1 mt-1 pb-5 pt-1 font-body text-[14px] leading-5 text-primary-container">perpus@sman1harapan.sch.id &middot; (022) 555-0142</p>
-                <div class="border-t border-white/20 pt-4">
-                    <p class="font-label text-[13px] font-bold leading-[18px] text-white">Didukung oleh OurLibrary</p>
-                </div>
-            </div>
-
-            <div class="hidden md:block">
-                <div class="grid grid-cols-3 gap-8 border-b border-white/20 pb-8">
-                    <div class="flex flex-col gap-1">
-                        <p class="font-title text-[18px] font-bold leading-[26px] text-white">{{ $namaPerpustakaan }}</p>
-                        <p class="mt-1 font-body text-[14px] leading-5 text-primary-container">{{ $namaSekolah }}</p>
-                        <p class="mt-1 pt-1 font-body text-[14px] leading-5 text-primary-container">Jl. Pendidikan No. 14, Kel. Sukamaju, Kota Bandung 40123</p>
-                    </div>
-
-                    <div class="flex flex-col gap-1">
-                        <p class="font-label text-[15px] font-bold leading-5 text-white">Jam buka</p>
-                        <p class="mt-1 pt-1 font-body text-[14px] leading-5 text-primary-container">Senin &ndash; Kamis: 07.00 &ndash; 15.30 WIB</p>
-                        <p class="mt-1 font-body text-[14px] leading-5 text-primary-container">Jumat: 07.00 &ndash; 14.30 WIB</p>
-                        <p class="mt-1 font-body text-[14px] leading-5 text-primary-container">Sabtu: 08.00 &ndash; 12.00 WIB</p>
-                    </div>
-
-                    <div class="flex flex-col gap-1">
-                        <p class="font-label text-[15px] font-bold leading-5 text-white">Kontak perpustakaan</p>
-                        <p class="mt-1 pt-1 font-body text-[14px] leading-5 text-primary-container">Email: perpus@sman1harapan.sch.id</p>
-                        <p class="mt-1 font-body text-[14px] leading-5 text-primary-container">Telepon: (022) 555-0142</p>
-                        <p class="mt-1 font-body text-[14px] leading-5 text-primary-container">Meja Sirkulasi: Lantai 1 Gedung Utama</p>
-                    </div>
-                </div>
-
-                <div class="flex items-center justify-between gap-4 pt-6">
-                    <p class="font-body text-[14px] leading-5 text-primary-container">Hak cipta {{ $namaPerpustakaan }} {{ $namaSekolah }}.</p>
-                    <p class="font-label text-[13px] font-bold leading-[18px] text-white">Didukung oleh OurLibrary</p>
-                </div>
-            </div>
-        </div>
-    </footer>
-
-    <div id="book-detail-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-book-title" class="fixed inset-0 z-50 flex items-center justify-center bg-tinta/50 p-4">
-        <div class="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-outline-subtle bg-white p-6">
-            <div class="mb-4 flex items-start justify-between gap-4">
-                <span id="modal-book-status" class="inline-flex items-center rounded bg-success-surface px-2 py-1 font-body text-[12px] leading-4 tracking-[0.1px] text-on-success-surface">Tersedia</span>
-                <button type="button" id="close-modal-btn" aria-label="Tutup detail buku" class="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-outline-subtle bg-white text-tinta hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
-                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M18 6 6 18"></path>
-                        <path d="m6 6 12 12"></path>
-                    </svg>
-                </button>
-            </div>
-
-            <div class="flex flex-col gap-6 sm:flex-row">
-                <div class="flex aspect-[2/3] w-32 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-outline-subtle bg-surface-muted">
-                    <img id="modal-book-cover" src="" alt="" class="h-full w-full object-cover" style="display: none">
-                    <span id="modal-book-cover-fallback" class="flex h-full w-full items-center justify-center text-center font-headline text-3xl text-primary" style="display: flex"></span>
-                </div>
-                <div class="min-w-0 flex-1">
-                    <h3 id="modal-book-title" class="font-headline text-[22px] font-semibold leading-[30px] tracking-[-0.15px] text-tinta"></h3>
-                    <p id="modal-book-author" class="mt-1 font-body text-[14px] leading-5 text-on-surface-muted"></p>
-
-                    <dl class="mt-4 space-y-1 font-body text-[14px] leading-5">
-                        <div class="flex justify-between gap-4 border-b border-outline-subtle py-1">
-                            <dt class="text-on-surface-muted">Kategori</dt>
-                            <dd id="modal-book-category" class="text-right font-label text-tinta"></dd>
-                        </div>
-                        <div class="flex justify-between gap-4 border-b border-outline-subtle py-1">
-                            <dt class="text-on-surface-muted">Jumlah eksemplar</dt>
-                            <dd id="modal-book-copies" class="text-right font-label tabular-nums text-tinta"></dd>
-                        </div>
-                        <div class="flex justify-between gap-4 py-1">
-                            <dt class="text-on-surface-muted">ISBN</dt>
-                            <dd id="modal-book-isbn" class="text-right font-label tabular-nums text-tinta"></dd>
-                        </div>
-                    </dl>
-                </div>
-            </div>
-
-            <p id="modal-book-description" class="mt-6 rounded-lg border border-outline-subtle bg-surface p-4 font-body text-[14px] leading-5 text-on-surface-muted"></p>
-
-            <p class="mt-4 rounded-lg border border-outline-subtle bg-surface p-4 font-body text-[14px] leading-5 text-on-surface-muted">
-                Untuk meminjam, tunjukkan kartu pelajar di meja sirkulasi atau ajukan lewat aplikasi Android OurLibrary.
-            </p>
-        </div>
-    </div>
+    @include('public.partials.footer')
 
     <script>
         (function () {
@@ -711,13 +573,10 @@
             var stateEmpty = document.getElementById('state-empty');
             var stateError = document.getElementById('state-error');
             var collectionTabs = document.querySelectorAll('.collection-tab');
-            var modal = document.getElementById('book-detail-modal');
-            var closeModalBtn = document.getElementById('close-modal-btn');
             var searchUrl = @json(route('public.search'));
             var bookBaseUrl = @json(url('/buku'));
             var activeCollection = 'all';
             var lastRequest = 0;
-            var lastFocused = null;
 
             var firstFaq = document.querySelector('#faq details');
             var desktopQuery = window.matchMedia('(min-width: 768px)');
@@ -781,7 +640,7 @@
                       '<span style="display: none" class="flex h-full w-full items-center justify-center px-2 text-center font-headline text-2xl text-primary">' + initial + '</span>'
                     : '<span style="display: flex" class="flex h-full w-full items-center justify-center px-2 text-center font-headline text-2xl text-primary">' + initial + '</span>';
 
-                return '<button type="button" data-book-id="' + Number(book.id) + '" class="book-card group relative flex h-[334.5px] flex-col rounded-xl border border-outline-subtle bg-white p-2 text-left transition-colors duration-150 hover:border-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 md:h-[380px] md:p-4">' +
+                return '<a href="' + escapeHtml(bookBaseUrl + '/' + Number(book.id)) + '" class="book-card group relative flex h-[334.5px] flex-col rounded-xl border border-outline-subtle bg-white p-2 text-left transition-colors duration-150 hover:border-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 md:h-[380px] md:p-4">' +
                     '<div class="mb-2 flex aspect-[2/3] w-full shrink-0 items-center justify-center overflow-hidden rounded-lg border border-outline-subtle bg-surface-muted md:mb-4">' + cover + '</div>' +
                     '<div class="flex min-h-0 flex-1 flex-col justify-between">' +
                         '<div>' +
@@ -793,7 +652,7 @@
                             '<span class="font-body text-[12px] leading-4 tracking-[0.1px] text-on-surface-muted tabular-nums">Stok: ' + Number(book.stok_tersedia) + '/' + Number(book.stok) + '</span>' +
                         '</div>' +
                     '</div>' +
-                '</button>';
+                '</a>';
             }
 
             function runSearch() {
@@ -855,84 +714,6 @@
                 catalog.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
             }
 
-            function setModalStatus(available) {
-                var statusEl = document.getElementById('modal-book-status');
-                statusEl.classList.remove('bg-success-surface', 'text-on-success-surface', 'bg-error-surface', 'text-on-error-surface');
-                statusEl.classList.add(available ? 'bg-success-surface' : 'bg-error-surface');
-                statusEl.classList.add(available ? 'text-on-success-surface' : 'text-on-error-surface');
-                statusEl.textContent = available ? 'Tersedia' : 'Dipinjam';
-            }
-
-            function fillModal(book) {
-                var cover = document.getElementById('modal-book-cover');
-                var fallback = document.getElementById('modal-book-cover-fallback');
-                var description = document.getElementById('modal-book-description');
-
-                setModalStatus(Number(book.stok_tersedia) > 0);
-                document.getElementById('modal-book-title').textContent = book.judul || '-';
-                document.getElementById('modal-book-author').textContent = [book.penulis, book.penerbit].filter(Boolean).join(' · ');
-                document.getElementById('modal-book-category').textContent = book.kategori || '-';
-                document.getElementById('modal-book-copies').textContent = (book.stok_tersedia || 0) + ' dari ' + (book.stok || 0) + ' tersedia';
-                document.getElementById('modal-book-isbn').textContent = book.isbn || '-';
-
-                fallback.textContent = (book.judul || '?').trim().charAt(0).toUpperCase();
-                fallback.style.display = 'flex';
-                cover.style.display = 'none';
-                cover.removeAttribute('src');
-                if (book.sampul) {
-                    cover.onload = function () {
-                        cover.style.display = 'block';
-                        fallback.style.display = 'none';
-                    };
-                    cover.onerror = function () {
-                        cover.style.display = 'none';
-                        fallback.style.display = 'flex';
-                    };
-                    cover.alt = 'Sampul buku ' + (book.judul || '');
-                    cover.src = book.sampul;
-                }
-
-                if (book.deskripsi) {
-                    description.textContent = book.deskripsi;
-                    description.hidden = false;
-                } else {
-                    description.hidden = true;
-                    description.textContent = '';
-                }
-            }
-
-            function openModal(id) {
-                lastFocused = document.activeElement;
-                modal.hidden = false;
-                document.body.style.overflow = 'hidden';
-                closeModalBtn.focus();
-
-                fetch(bookBaseUrl + '/' + encodeURIComponent(id), {
-                    headers: { 'Accept': 'application/json' }
-                })
-                    .then(function (response) {
-                        if (!response.ok) {
-                            throw new Error('Gagal memuat detail buku');
-                        }
-                        return response.json();
-                    })
-                    .then(fillModal)
-                    .catch(function () {
-                        fillModal({ judul: 'Detail buku tidak tersedia', penulis: '-', kategori: '-', stok: 0, stok_tersedia: 0, isbn: '-' });
-                    });
-            }
-
-            function closeModal() {
-                if (modal.hidden) {
-                    return;
-                }
-                modal.hidden = true;
-                document.body.style.overflow = '';
-                if (lastFocused && typeof lastFocused.focus === 'function') {
-                    lastFocused.focus();
-                }
-            }
-
             form.addEventListener('submit', function (event) {
                 event.preventDefault();
                 runSearch();
@@ -968,45 +749,6 @@
 
             document.getElementById('retry-search-btn').addEventListener('click', runSearch);
 
-            gridEl.addEventListener('click', function (event) {
-                var card = event.target.closest('[data-book-id]');
-                if (card) {
-                    openModal(card.getAttribute('data-book-id'));
-                }
-            });
-
-            closeModalBtn.addEventListener('click', closeModal);
-
-            modal.addEventListener('click', function (event) {
-                if (event.target === modal) {
-                    closeModal();
-                }
-            });
-
-            document.addEventListener('keydown', function (event) {
-                if (modal.hidden) {
-                    return;
-                }
-                if (event.key === 'Escape') {
-                    closeModal();
-                    return;
-                }
-                if (event.key === 'Tab') {
-                    var focusables = modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
-                    if (focusables.length === 0) {
-                        return;
-                    }
-                    var first = focusables[0];
-                    var last = focusables[focusables.length - 1];
-                    if (event.shiftKey && document.activeElement === first) {
-                        event.preventDefault();
-                        last.focus();
-                    } else if (!event.shiftKey && document.activeElement === last) {
-                        event.preventDefault();
-                        first.focus();
-                    }
-                }
-            });
         })();
     </script>
 </body>

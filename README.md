@@ -30,7 +30,7 @@ Routing di Laravel memakai kombinasi **host-based routing** dan route global:
 
 - Beranda menampilkan buku populer dan rilisan terbaru, filter kategori, pencarian, statistik perpustakaan (total judul, anggota aktif, peminjaman bulan ini), pengumuman aktif, jam layanan, FAQ, dan bagian unduh APK.
 - Pencarian AJAX ke `GET /cari` berdasarkan judul, ISBN, penulis, penerbit, atau kategori; mendukung filter kategori, tab `all`/`popular`/`latest`, dan pagination.
-- Klik kartu buku membuka modal detail via `GET /buku/{buku}` (JSON) yang memuat deskripsi/ringkasan, tags, stok, dan ketersediaan.
+- Klik kartu buku membuka halaman detail `GET /buku/{buku}` yang memuat sampul, stok, sinopsis, metadata, panduan peminjaman, rating dan ulasan pembaca, serta koleksi terkait. Request dengan `Accept: application/json` tetap menerima payload detail JSON.
 - APK diambil dari pengaturan `apk_url`; jika kosong, sistem mencari berkas di `public/downloads/` dengan urutan: `pustaka-digital-release.apk`, `OurLibrary-release.apk`, `OurLibrary-v2.4.1-release.apk`.
 - Aset frontend dibangun dengan Vite + Tailwind CSS v4 dan font lokal Manrope.
 
@@ -399,7 +399,7 @@ Aturan utama:
 |---|---|---|---|
 | GET | `/` | semua (per host) | Apex: katalog publik (featured/popular/latest, statistik, pengumuman, APK); admin: redirect ke login; api: halaman status |
 | GET | `/cari` | semua | Pencarian katalog (JSON) |
-| GET | `/buku/{buku}` | semua | Detail buku untuk modal (JSON) |
+| GET | `/buku/{buku}` | semua | Halaman detail buku (HTML); payload JSON bila diminta dengan `Accept: application/json` |
 | GET | `/health` | semua | JSON `{"status":"ok","database":"ok"}` (`503` bila DB gagal) |
 | GET | `/up` | semua | Health check bawaan Laravel |
 
