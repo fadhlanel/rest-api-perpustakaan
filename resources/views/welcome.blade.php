@@ -100,7 +100,7 @@
 
                 <div class="mt-2 flex h-11 flex-wrap items-start gap-1 pt-2 md:mt-4 md:items-center md:gap-2 md:pt-0">
                     <span class="self-center pr-1 font-body text-[12px] leading-4 tracking-[0.1px] text-on-surface-muted md:text-[13px] md:font-bold md:leading-[18px] md:tracking-normal">Populer:</span>
-                    @foreach ($featuredBooks->take(4) as $book)
+                    @foreach ($popularBooks as $book)
                         <button type="button" data-quick-query="{{ $book['judul'] }}" class="relative h-9 items-center justify-center rounded-lg border border-outline-subtle bg-surface px-2 text-[12px] leading-4 tracking-[0.1px] text-tinta transition-colors duration-150 after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] hover:border-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary md:h-11 md:px-4 md:text-[13px] md:font-bold md:leading-[18px] md:tracking-normal md:after:hidden {{ $loop->index >= 3 ? 'hidden md:inline-flex' : 'inline-flex' }}">
                             {{ \Illuminate\Support\Str::limit($book['judul'], 22) }}
                         </button>
@@ -115,7 +115,7 @@
                     <div class="flex flex-col gap-1">
                         <h2 id="catalog-heading" class="font-headline text-[22px] font-semibold leading-[30px] tracking-[-0.15px] text-tinta md:text-[28px] md:font-bold md:leading-9 md:tracking-[-0.25px]">Sering dibaca &amp; rilisan terbaru</h2>
                         <p id="search-status-text" aria-live="polite" class="font-body text-[14px] leading-5 text-on-surface-muted md:text-[15px] md:leading-[22px]">
-                            <span class="md:hidden">Menampilkan {{ min($featuredBooks->count(), 4) }} buku pilihan. Ketik kata kunci di atas untuk<br>mencari seluruh koleksi.</span>
+                            <span class="md:hidden">Menampilkan {{ $featuredBooks->count() }} buku pilihan. Ketik kata kunci di atas untuk<br>mencari seluruh koleksi.</span>
                             <span class="hidden md:inline">Menampilkan {{ $featuredBooks->count() }} koleksi pilihan yang sering dibaca siswa dan rilisan terbaru di rak.</span>
                         </p>
                     </div>
@@ -128,8 +128,8 @@
                 </div>
 
                 <div id="state-loading" hidden class="grid grid-cols-2 gap-2 md:grid-cols-6 md:gap-4" aria-busy="true" aria-label="Memuat hasil pencarian">
-                    @for ($i = 0; $i < 6; $i++)
-                        <div class="flex h-[334.5px] flex-col rounded-xl border border-outline-subtle bg-white p-2 md:h-[380px] md:p-4 {{ $i >= 4 ? 'hidden md:flex' : 'flex' }}">
+                    @for ($i = 0; $i < 12; $i++)
+                        <div class="flex h-[334.5px] flex-col rounded-xl border border-outline-subtle bg-white p-2 md:h-[380px] md:p-4">
                             <div class="mb-2 aspect-[2/3] w-full animate-pulse rounded-lg bg-surface-muted md:mb-4"></div>
                             <div class="mb-2 h-4 w-3/4 animate-pulse rounded bg-surface-muted"></div>
                             <div class="h-3 w-1/2 animate-pulse rounded bg-surface-muted"></div>
@@ -156,7 +156,7 @@
 
                 <div id="book-results-grid" class="grid grid-cols-2 gap-2 pt-3 md:grid-cols-6 md:gap-4 md:pt-0">
                     @forelse ($featuredBooks as $book)
-                        <a href="{{ route('public.book.show', $book['id']) }}" class="book-card group relative h-[334.5px] flex-col rounded-xl border border-outline-subtle bg-white p-2 text-left transition-colors duration-150 hover:border-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 md:h-[380px] md:p-4 {{ $loop->index >= 4 ? 'hidden md:flex' : 'flex' }}">
+                        <a href="{{ route('public.book.show', $book['id']) }}" class="book-card group relative flex h-[334.5px] flex-col rounded-xl border border-outline-subtle bg-white p-2 text-left transition-colors duration-150 hover:border-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 md:h-[380px] md:p-4">
                             <div class="mb-2 flex aspect-[2/3] w-full shrink-0 items-center justify-center overflow-hidden rounded-lg border border-outline-subtle bg-surface-muted md:mb-4">
                                 @if ($book['sampul'])
                                     <img src="{{ $book['sampul'] }}" alt="Sampul buku {{ $book['judul'] }}" loading="lazy" class="h-full w-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">

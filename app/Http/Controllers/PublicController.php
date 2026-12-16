@@ -28,19 +28,16 @@ class PublicController extends Controller
             ->withCount('peminjaman')
             ->orderByDesc('peminjaman_count')
             ->orderByDesc('id')
-            ->limit(3)
-            ->get();
+            ->limit(4)
+            ->get()
+            ->map(fn (Buku $buku): array => $this->bukuPayload($buku))
+            ->values();
 
-        $latestBooks = Buku::query()
+        $featuredBooks = Buku::query()
             ->with(['kategori', 'penulis', 'penerbit'])
             ->orderByDesc('id')
-            ->limit(3)
-            ->get();
-
-        $featuredBooks = $popularBooks
-            ->merge($latestBooks)
-            ->unique('id')
-            ->take(6)
+            ->limit(12)
+            ->get()
             ->map(fn (Buku $buku): array => $this->bukuPayload($buku))
             ->values();
 
@@ -76,6 +73,7 @@ class PublicController extends Controller
 
         return view('welcome', compact(
             'settings',
+            'popularBooks',
             'featuredBooks',
             'categories',
             'pengumuman',

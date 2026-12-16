@@ -34,6 +34,22 @@ class PublicCatalogTest extends TestCase
             ->assertSee(route('public.book.show', $buku, false), false);
     }
 
+    public function test_public_catalog_initial_tab_shows_twelve_books(): void
+    {
+        for ($nomor = 1; $nomor <= 12; $nomor++) {
+            Buku::factory()->create(['judul' => 'Koleksi Nomor '.$nomor]);
+        }
+
+        $response = $this->get('https://ourlibrary.my.id/')
+            ->assertOk()
+            ->assertSee('Semua (12)')
+            ->assertSee('Menampilkan 12 buku pilihan.');
+
+        for ($nomor = 1; $nomor <= 12; $nomor++) {
+            $response->assertSee('Koleksi Nomor '.$nomor);
+        }
+    }
+
     public function test_public_catalog_search_returns_matching_books(): void
     {
         Buku::factory()->create(['judul' => 'Fisika Dasar SMA']);
